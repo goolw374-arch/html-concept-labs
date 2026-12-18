@@ -6,12 +6,16 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-00806f?style=flat-square)](#参与共建)
 [![Any Field](https://img.shields.io/badge/concepts-any%20field-e0561a?style=flat-square)](#概念愿望单任何领域都欢迎)
 [![Single File](https://img.shields.io/badge/single--file-HTML-2b4668?style=flat-square)](#收录标准提交前自检)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
+[![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#概念愿望单任何领域都欢迎)
 
 [在线体验](https://goolw374-arch.github.io/html-concept-labs/) · [当前收录](#当前收录凸优化篇8-个实验) · [参与共建](#参与共建) · [贡献流程](#贡献新实验四步提交) · [收录标准](#收录标准提交前自检) · [概念愿望单](#概念愿望单任何领域都欢迎) · [FAQ](#常见问题)
 
 > **一句话**：这是一个面向所有人的「交互式概念科普」合集——每个"光看文字很难懂"的概念，都值得拥有一个能亲手拖一拖、转一转的 HTML 演示。
 >
 > 目前收录的是 **凸优化（最优化方法）** 的 8 个实验；但这里**不只属于凸优化**。数学、物理、化学、生物、医学、计算机、经济、工程、心理、语言、艺术……**任何领域**的概念都欢迎，也期待你一起维护与优化。
+
+![HTML 概念实验室演示：拖动 A、B 两点，看线段是否留在集合里，点击「圆周」立刻看到反例](assets/demo.gif)
 
 ---
 
@@ -162,7 +166,14 @@
 html-concept-labs/
 ├── index.html                        展示首页（GitHub Pages 入口，卡片直达全部实验）
 ├── README.md                         本说明
+├── LICENSE                           MIT 许可证
 ├── .nojekyll                         跳过 Jekyll 构建，原样发布静态文件
+├── assets/
+│   ├── demo.gif                      README / 首页首屏演示动图
+│   └── social-preview.png            社交分享封面图（1280×640）
+├── .github/
+│   ├── ISSUE_TEMPLATE/               Issue 表单：概念点子 / 纠错 / 新实验认领
+│   └── PULL_REQUEST_TEMPLATE.md      PR 自检清单
 └── convex-optimization/              主题：凸优化（最优化方法）
     ├── 凸性实验/
     │   ├── 01-凸集.html
@@ -202,7 +213,13 @@ A：我们尽力校对，但欢迎任何人纠错——这正是共建的意义�
 A：会，只要有人来做。**你，就可以是那个人。**
 
 **Q：可以用在课堂、社团或自己的博客里吗？**
-A：欢迎用于学习、教学与分享，注明来源即可。本仓库暂未声明开源许可证，如涉及批量再发布或商用，请先开 Issue 沟通。
+A：欢迎！本项目采用 [MIT 许可证](LICENSE)，可以自由用于学习、教学、分享、修改与再发布（商用亦可），保留版权与许可声明、注明来源即可。
+
+---
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE) 开源：你可以自由使用、复制、修改、合并、发布、再发布、许可和/或销售本项目的副本，用于学习、教学与分享，只需保留版权声明与许可声明。欢迎注明来源并回链本仓库。
 
 ---
 

@@ -1,0 +1,43 @@
+name: 🚀 新实验 / 新领域认领
+description: 想做一个新实验，或想把一个新学科带进概念实验室（先开 Issue 防撞车）
+title: "[新实验] "
+labels: ["概念点子"]
+body:
+  - type: input
+    id: field
+    attributes:
+      label: 所属学科 / 新主题目录
+      placeholder: 例：物理 → physics/ ；或「凸优化篇的 KKT 条件」
+    validations:
+      required: true
+  - type: textarea
+    id: concept
+    attributes:
+      label: 要演示的概念与交互设想
+      description: 演示什么？用户能拖 / 点 / 调什么？看到什么反馈？
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 目前进度
+      options:
+        - 只有点子，还没开始写
+        - 已有 HTML 草稿，想先讨论再提 PR
+        - 已经做好单文件 HTML，准备提 PR
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 提交前自检（详见 README「收录标准」）
+      options:
+        - label: 单文件 HTML，CSS / JS 全部内联，双击可打开
+        - label: 零外部依赖优先（确需 CDN 时仅用 jsDelivr 并注明）
+        - label: 至少有一种拖动 / 滑条 / 点击交互，反馈即时
+        - label: 手机能看、触屏可操作
+        - label: 内容为原创或已获授权，不含个人隐私与未授权素材
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图 / 链接 / 补充说明（选填）

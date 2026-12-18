@@ -1,0 +1,47 @@
+name: 💡 概念点子
+description: 说出一个「很难讲清楚」的概念，或认领概念愿望单里的点子（不会写代码也欢迎）
+title: "[概念点子] "
+labels: ["概念点子"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        不需要会写代码——把这个概念为什么难懂说清楚，就是第一步。
+        如果想直接贡献一个做好的 HTML，欢迎按 README 的四步流程提 PR。
+  - type: input
+    id: concept
+    attributes:
+      label: 概念名称
+      placeholder: 例：傅里叶变换 / 贝叶斯公式 / 条件数 / 动量法
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: 所属学科
+      placeholder: 例：数学 / 物理 / 化学 / 生物 / 计算机 / 经济 / 工程 / 心理 / 艺术……
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 它为什么难懂？
+      description: 你第一次学它时卡在哪里？哪句话、哪张图没看懂？
+      placeholder: 例：老师一说「任取两点，线段都在集合里」，我脑子里没有画面……
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: 想让它怎么「动起来」？
+      description: 随便想一个可以拖一拖、转一转、调一调的东西就行。
+      placeholder: 例：拖两个点，线段变红时就是反例。
+  - type: checkboxes
+    id: help
+    attributes:
+      label: 你愿意参与哪一步？（可多选）
+      options:
+        - label: 只提供点子
+        - label: 可以帮忙写 HTML
+        - label: 可以帮忙测试 / 校对
+        - label: 愿意担任这个领域的维护者

@@ -1,0 +1,45 @@
+name: 🐛 纠错 / 体验问题
+description: 公式笔误、结论不对、交互卡顿、手机没法用、打不开……
+title: "[纠错] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: page
+    attributes:
+      label: 哪个页面？
+      options:
+        - 首页 index.html
+        - 01 凸集
+        - 02 凸函数
+        - 03 三维上图集
+        - 04 下水平集
+        - 05 凸集性质
+        - 凸集与凸函数实验室
+        - 梯度下降实验室
+        - 梯度迭代法（简版）
+        - 其他 / 说明里备注
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么？你本来期望看到什么？
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 设备与浏览器
+      placeholder: 例：Windows 11 + Chrome 131 / iPhone 15 Safari / 安卓微信内置浏览器
+    validations:
+      required: true
+  - type: textarea
+    id: howto
+    attributes:
+      label: 复现步骤（选填）
+      placeholder: 1. 打开…… 2. 把 A 拖到…… 3. 看到……
+  - type: textarea
+    id: shot
+    attributes:
+      label: 截图（选填，拖进来即可）

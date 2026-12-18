@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f3f7fc">
 <title>HTML 概念实验室 · 把抽象概念放进浏览器里动手玩</title>
-<meta name="description" content="交互式 HTML 概念演示合集：凸集、凸函数、上图集、下水平集、凸集性质、梯度迭代法。打开即玩，零安装。">
+<meta name="description" content="HTML 概念实验室：面向所有学科的交互式 HTML 概念演示合集——把抽象概念做成能拖、能转、能实时看反馈的单文件网页。首批收录凸优化 8 个实验，打开即玩，零安装，欢迎共建。">
 <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
@@ -114,7 +114,8 @@ a{color:inherit;text-decoration:none}
   border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
   padding:14px 14px 10px;overflow:hidden;
 }
-.figure svg{display:block;width:100%;height:auto}
+.figure svg,.figure img{display:block;width:100%;height:auto}
+.figure img{border-radius:14px;border:1px solid var(--line-2)}
 .figure .fig-cap{
   display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding:8px 8px 4px;font-size:12px;color:var(--muted);
@@ -341,63 +342,13 @@ footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
         </div>
       </div>
 
-      <!-- 概念示意：凸函数、弦、切线与上图集 -->
-      <div class="figure" aria-hidden="true">
-        <svg viewBox="0 0 460 330" role="img" aria-label="凸函数示意图：曲线上方为凸的上图集，弦在曲线上方，切线在曲线下方">
-          <defs>
-            <linearGradient id="epi" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#4b8bf5" stop-opacity=".20"/>
-              <stop offset="1" stop-color="#4b8bf5" stop-opacity=".04"/>
-            </linearGradient>
-            <linearGradient id="curve" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#1744a6"/>
-              <stop offset="1" stop-color="#2a8fd0"/>
-            </linearGradient>
-          </defs>
-          <!-- 网格 -->
-          <g stroke="#e3ecf6" stroke-width="1">
-            <path d="M40 60H430M40 110H430M40 160H430M40 210H430M40 260H430"/>
-            <path d="M90 40V290M160 40V290M230 40V290M300 40V290M370 40V290"/>
-          </g>
-          <path d="M40 285H430" stroke="#9fb4cc" stroke-width="1.5"/>
-          <path d="M70 40V290" stroke="#9fb4cc" stroke-width="1.5"/>
-          <text x="436" y="289" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#6b84a1">x</text>
-          <text x="60" y="46" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#6b84a1">f</text>
-
-          <!-- 上图集区域：曲线上方 -->
-          <path d="M70 80 Q235 420 400 80 L400 40 L70 40 Z" fill="url(#epi)"/>
-          <!-- 凸函数曲线（U 形，开口向上） -->
-          <path d="M70 80 Q235 420 400 80" fill="none" stroke="url(#curve)" stroke-width="4" stroke-linecap="round"/>
-          <!-- 切线：在曲线下方，顶点处相切 -->
-          <path d="M120 250 L350 250" stroke="#e0561a" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
-          <!-- 弦：在曲线上方 -->
-          <path d="M119.5 166.7 L327.4 196.7" stroke="#00806f" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- 弦上插值点 P 与曲线上的 f 值：弦 − f 的高度差 -->
-          <path d="M223.5 181.7 L223.5 249.2" stroke="#6b84a1" stroke-width="1.5" stroke-dasharray="3 4"/>
-          <circle cx="223.5" cy="181.7" r="5" fill="#00806f" stroke="#fff" stroke-width="2"/>
-          <circle cx="223.5" cy="249.2" r="5" fill="#1744a6" stroke="#fff" stroke-width="2"/>
-          <!-- 端点与切点 -->
-          <circle cx="119.5" cy="166.7" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
-          <circle cx="327.4" cy="196.7" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
-          <circle cx="235" cy="250" r="6" fill="#e0561a" stroke="#fff" stroke-width="2.5"/>
-          <text x="104" y="160" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">A</text>
-          <text x="337" y="192" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">B</text>
-          <!-- 标注 -->
-          <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600">
-            <text x="286" y="64" fill="#1744a6">上图集 epi f</text>
-            <text x="272" y="170" fill="#00806f">弦在上方</text>
-            <text x="266" y="270" fill="#e0561a">切线在下方</text>
-            <text x="232" y="220" font-size="11.5" fill="#6b84a1">弦 − f ≥ 0</text>
-          </g>
-          <!-- 公式小牌 -->
-          <g transform="translate(70 306)">
-            <rect width="300" height="22" rx="7" fill="#ffffff" opacity=".85"/>
-            <text x="10" y="15.5" font-family="'JetBrains Mono',Consolas,monospace" font-size="11.5" fill="#2b4668">f((1−λ)a + λb) ≤ (1−λ)f(a) + λf(b)</text>
-          </g>
-        </svg>
+      <!-- 实时演示动图：录制自「01 凸集」实验 -->
+      <div class="figure">
+        <img src="assets/demo.gif" width="900" height="635" decoding="async"
+             alt="HTML 概念实验室演示：拖动 A、B 两点，线段始终留在圆盘里；切到「圆周」后，弦变成红色虚线，给出反例。">
         <div class="fig-cap">
-          <span>凸集：连线不出界 · 凸函数：弦在曲线上方</span>
-          <code>f 凸 ⇔ epi f 凸</code>
+          <span>拖动 A、B，实时看线段是否留在集合里</span>
+          <code>凸集：连线不出界</code>
         </div>
       </div>
     </div>
@@ -602,12 +553,13 @@ footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
 <footer>
   <div class="wrap">
     <div>
-      <p><strong>HTML 概念实验室</strong> · 单文件交互演示合集，开放共建，欢迎任何领域的概念加入。</p>
+      <p><strong>HTML 概念实验室</strong> · 单文件交互演示合集，面向所有学科，开放共建，欢迎任何领域的概念加入。</p>
       <p>当前主题：凸优化（最优化方法）· 8 个实验与原始复习资料逐字节一致，未作改动。</p>
     </div>
     <div class="flinks">
       <a href="https://github.com/goolw374-arch/html-concept-labs" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
       <a href="https://github.com/goolw374-arch/html-concept-labs#readme" target="_blank" rel="noopener">README · 贡献指南 ↗</a>
+      <a href="https://github.com/goolw374-arch/html-concept-labs/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证 ↗</a>
       <a href="#micro">回到顶部 ↑</a>
     </div>
   </div>

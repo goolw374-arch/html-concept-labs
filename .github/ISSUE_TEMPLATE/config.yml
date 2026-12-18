@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 讨论区 · Discussions
+    url: https://github.com/goolw374-arch/html-concept-labs/discussions
+    about: 想法、展示、提问、教学使用交流，欢迎来讨论区聊
+  - name: 🌐 在线体验 · GitHub Pages
+    url: https://goolw374-arch.github.io/html-concept-labs/
+    about: 先打开首页玩一玩，再决定提什么
