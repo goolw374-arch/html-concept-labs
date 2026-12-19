@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f3f7fc">
+<title>HTML 概念实验室 · 把抽象概念放进浏览器里动手玩</title>
+<meta name="description" content="交互式 HTML 概念演示合集：凸集、凸函数、上图集、下水平集、凸集性质、梯度迭代法。打开即玩，零安装。">
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f7fc;
+  --paper:#ffffff;
+  --ink:#0f2742;
+  --ink-2:#2b4668;
+  --muted:#5d7896;
+  --soft:#8ea6c0;
+  --line:#dbe6f2;
+  --line-2:#e7eff8;
+  --blue:#2058cf;
+  --blue-deep:#1744a6;
+  --blue-soft:#e8f0ff;
+  --teal:#00806f;
+  --teal-soft:#e3f6f1;
+  --orange:#e0561a;
+  --orange-soft:#fff0e6;
+  --serif:"Noto Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --shadow:0 14px 38px rgba(24,58,110,.09);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 520px at 88% -8%, #dcebff 0%, rgba(220,235,255,0) 62%),
+    radial-gradient(760px 420px at -6% 22%, #e2f6f1 0%, rgba(226,246,241,0) 60%),
+    var(--bg);
+  color:var(--ink);
+  font:15px/1.75 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ---------- 顶部导航（吸顶） ---------- */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:rgba(243,247,252,.82);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(219,230,242,.85);
+}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:16px;letter-spacing:.02em}
+.brand-mark{
+  display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(140deg,#2a66e0,#1744a6);color:#fff;
+  font:700 22px/1 Georgia,serif;box-shadow:0 6px 14px rgba(32,88,207,.32);
+}
+.brand small{font:500 11px/1 var(--mono);color:var(--soft);letter-spacing:.14em;margin-left:2px}
+.top nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.top nav a{
+  font-size:13.5px;color:var(--ink-2);padding:7px 13px;border-radius:9px;
+  transition:background .18s ease,color .18s ease;
+}
+.top nav a:hover{background:#e2eeff;color:var(--blue)}
+.top nav a.ghost{border:1px solid var(--line);background:rgba(255,255,255,.7)}
+.top nav a.ghost:hover{border-color:#b9cdea;background:#fff}
+
+/* ---------- Hero ---------- */
+.hero{padding:64px 0 34px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:44px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font:600 12px/1 var(--mono);letter-spacing:.16em;color:var(--blue);
+  background:var(--blue-soft);border:1px solid #cfe0fb;border-radius:999px;padding:8px 14px;
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block}
+.hero h1{
+  font:900 clamp(34px,4.6vw,58px)/1.18 var(--serif);
+  letter-spacing:.01em;margin:20px 0 18px;color:var(--ink);
+}
+.hero h1 em{
+  font-style:normal;color:var(--blue);position:relative;white-space:nowrap;
+}
+.hero h1 em::after{
+  content:"";position:absolute;left:2%;right:2%;bottom:4px;height:10px;border-radius:6px;
+  background:linear-gradient(90deg,rgba(32,88,207,.16),rgba(0,128,111,.14));z-index:-1;
+}
+.hero p.lead{font-size:16.5px;line-height:1.95;color:var(--ink-2);margin:0 0 26px;max-width:34em}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{
+  display:inline-flex;align-items:baseline;gap:7px;
+  background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:12px;
+  padding:8px 14px;font-size:13px;color:var(--muted);
+}
+.stat b{font:700 17px/1 var(--mono);color:var(--ink)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;
+  padding:12px 20px;border-radius:12px;transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.btn.primary{background:linear-gradient(140deg,#2a66e0,#1744a6);color:#fff;box-shadow:0 10px 22px rgba(32,88,207,.28)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(32,88,207,.34)}
+.btn.secondary{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.btn.secondary:hover{border-color:#b9cdea;color:var(--blue)}
+
+/* Hero 右侧示意图 */
+.figure{
+  position:relative;background:linear-gradient(155deg,#ffffff,#eff5ff 78%);
+  border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+  padding:14px 14px 10px;overflow:hidden;
+}
+.figure svg{display:block;width:100%;height:auto}
+.figure .fig-cap{
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 8px 4px;font-size:12px;color:var(--muted);
+}
+.figure .fig-cap code{font:500 11.5px/1.5 var(--mono);color:var(--blue-deep);background:var(--blue-soft);padding:2px 7px;border-radius:6px}
+
+/* ---------- 通用区块 ---------- */
+section.block{padding:44px 0 8px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head .kicker{display:block;font:600 11.5px/1 var(--mono);letter-spacing:.18em;color:var(--soft);margin-bottom:9px}
+.sec-head h2{font:800 clamp(22px,2.6vw,30px)/1.25 var(--serif);margin:0;letter-spacing:.01em}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:46em}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+  border-radius:999px;padding:6px 13px;white-space:nowrap;
+}
+.sec-tag.blue{background:var(--blue-soft);color:var(--blue-deep);border:1px solid #cfe0fb}
+.sec-tag.teal{background:var(--teal-soft);color:var(--teal);border:1px solid #bfe8de}
+.sec-tag.orange{background:var(--orange-soft);color:var(--orange);border:1px solid #ffd8c0}
+
+/* ---------- 卡片 ---------- */
+.grid{display:grid;gap:16px}
+.grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{
+  position:relative;display:flex;flex-direction:column;gap:0;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 22px 18px;overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--blue),#4b8bf5 55%,var(--teal));
+  opacity:.85;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#c3d6f0}
+.card .num{
+  font:700 13px/1 var(--mono);color:var(--blue);letter-spacing:.08em;
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;
+}
+.card .num::after{content:"";height:1px;flex:1;background:var(--line-2);display:inline-block}
+.card h3{font:800 20px/1.35 var(--serif);margin:0 0 6px;letter-spacing:.01em}
+.card .q{font-size:13.5px;color:var(--blue-deep);font-weight:600;margin:0 0 10px;line-height:1.6}
+.card .desc{font-size:13.5px;color:var(--ink-2);margin:0 0 14px;line-height:1.8}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.card .tags span{
+  font-size:12px;color:var(--muted);background:#f2f7fd;border:1px solid var(--line-2);
+  border-radius:7px;padding:3px 8px;line-height:1.5;
+}
+.card .go{
+  margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;font-weight:600;color:var(--blue);
+  border-top:1px dashed var(--line);padding-top:13px;
+}
+.card .go .arrow{transition:transform .18s ease;display:inline-block}
+.card:hover .go .arrow{transform:translateX(4px)}
+
+/* 综合实验室大卡 */
+.card.big{padding:28px 28px 22px}
+.card.big .num{margin-bottom:16px}
+.card.big h3{font-size:24px}
+.card.big .desc{font-size:14px;line-height:1.9}
+.card.big .tags span{font-size:12.5px;padding:4px 10px}
+.card.big .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 18px}
+.panel{background:#f5f9fe;border:1px solid var(--line-2);border-radius:14px;padding:14px 16px}
+.panel b{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);margin-bottom:6px}
+.panel b i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.panel p{margin:0;font-size:13px;line-height:1.8;color:var(--muted)}
+.dot-blue{background:var(--blue)}
+.dot-teal{background:var(--teal)}
+.dot-orange{background:var(--orange)}
+.card .meta{
+  display:inline-flex;align-items:center;gap:6px;font:500 11.5px/1 var(--mono);
+  color:var(--muted);background:#f2f7fd;border:1px solid var(--line-2);border-radius:7px;padding:5px 9px;
+}
+
+/* 简版横条 */
+.card.wide{flex-direction:row;align-items:center;gap:26px;padding:24px 28px}
+.card.wide .left{flex:1;min-width:0}
+.card.wide h3{margin-bottom:4px;font-size:21px}
+.card.wide .desc{margin-bottom:12px}
+.card.wide .cta{
+  display:inline-flex;align-items:center;gap:8px;background:linear-gradient(140deg,#2a66e0,#1744a6);color:#fff;
+  font-size:14px;font-weight:600;padding:12px 20px;border-radius:12px;white-space:nowrap;
+  box-shadow:0 10px 22px rgba(32,88,207,.26);transition:transform .16s ease;
+}
+.card.wide .cta:hover{transform:translateY(-1px)}
+.card.wide .formula{
+  font:500 13px/1.9 var(--mono);color:var(--ink-2);background:#f5f9fe;border:1px solid var(--line-2);
+  border-radius:14px;padding:14px 18px;white-space:nowrap;
+}
+
+/* 路线 */
+.road{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--paper);
+  border:1px solid var(--line);border-radius:18px;padding:18px 22px;box-shadow:0 8px 24px rgba(24,58,110,.05);
+}
+.road .step{
+  display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink-2);
+  background:#f5f9fe;border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;
+}
+.road .step b{font:600 11.5px/1 var(--mono);color:var(--blue)}
+.road .sep{color:var(--soft);font-size:14px;user-select:none}
+.road .step.end{background:var(--teal-soft);border-color:#bfe8de;color:var(--teal)}
+.road .step.end b{color:var(--teal)}
+
+/* 页脚 */
+footer{margin-top:58px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+footer .wrap{padding:28px 28px 40px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+footer p{margin:0;font-size:13px;color:var(--muted);line-height:1.9}
+footer .flinks{display:flex;gap:10px;flex-wrap:wrap}
+footer .flinks a{
+  font-size:13px;color:var(--ink-2);border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;
+}
+footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1040px){
+  .grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero .wrap{grid-template-columns:1fr;gap:30px}
+  .figure{max-width:620px}
+}
+@media (max-width:820px){
+  .grid.two{grid-template-columns:1fr}
+  .card.wide{flex-direction:column;align-items:flex-start}
+  .card.wide .formula{white-space:normal}
+  .card.big .split{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .top .wrap{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .top nav a{padding:6px 9px;font-size:13px}
+  .hero{padding:38px 0 22px}
+  .grid.five{grid-template-columns:1fr 1fr}
+  .card.big{padding:22px 18px 18px}
+  .card.wide{padding:20px 18px}
+  .card.wide .cta{align-self:stretch;justify-content:center}
+}
+@media (max-width:460px){
+  .grid.five{grid-template-columns:1fr}
+  .hero h1 em{white-space:normal}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./index.html" aria-label="HTML 概念实验室 首页">
+      <span class="brand-mark">∩</span>
+      <span>HTML 概念实验室</span>
+      <small>CONCEPT&nbsp;LABS</small>
+    </a>
+    <nav aria-label="页面导航">
+      <a href="#micro">凸性实验</a>
+      <a href="#labs">综合实验室</a>
+      <a href="#lite">简版</a>
+      <a href="#route">学习路线</a>
+      <a class="ghost" href="https://github.com/goolw374-arch/html-concept-labs" target="_blank" rel="noopener">GitHub↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><i></i>交互式学习演示 · 打开即玩</span>
+        <h1>把抽象概念，<br>放进浏览器里<em>动手玩</em>。</h1>
+        <p class="lead">
+          凸集、凸函数、上图集、下水平集、梯度迭代……这些只在公式里出现的名字，
+          在这里都变成了能拖、能转、能实时看到反馈的图形。每个实验都是单个 HTML 文件，零安装。
+        </p>
+        <div class="stats">
+          <span class="stat"><b>8</b><span>交互实验</span></span>
+          <span class="stat"><b>5</b><span>站引导微实验</span></span>
+          <span class="stat"><b>2D / 3D</b><span>实时渲染</span></span>
+          <span class="stat"><b>0</b><span>安装成本</span></span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn primary" href="#micro">开始探索 <span aria-hidden="true">↓</span></a>
+          <a class="btn secondary" href="convex-optimization/凸集与凸函数实验室.html">直接打开综合实验室</a>
+        </div>
+      </div>
+
+      <!-- 概念示意：凸函数、弦、切线与上图集 -->
+      <div class="figure" aria-hidden="true">
+        <svg viewBox="0 0 460 330" role="img" aria-label="凸函数示意图：曲线上方为凸的上图集，弦在曲线上方，切线在曲线下方">
+          <defs>
+            <linearGradient id="epi" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4b8bf5" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#4b8bf5" stop-opacity=".04"/>
+            </linearGradient>
+            <linearGradient id="curve" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#1744a6"/>
+              <stop offset="1" stop-color="#2a8fd0"/>
+            </linearGradient>
+          </defs>
+          <!-- 网格 -->
+          <g stroke="#e3ecf6" stroke-width="1">
+            <path d="M40 60H430M40 110H430M40 160H430M40 210H430M40 260H430"/>
+            <path d="M90 40V290M160 40V290M230 40V290M300 40V290M370 40V290"/>
+          </g>
+          <path d="M40 285H430" stroke="#9fb4cc" stroke-width="1.5"/>
+          <path d="M70 40V290" stroke="#9fb4cc" stroke-width="1.5"/>
+          <text x="436" y="289" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#6b84a1">x</text>
+          <text x="60" y="46" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#6b84a1">f</text>
+
+          <!-- 上图集区域：曲线上方 -->
+          <path d="M70 88 Q235 -16 400 276 L400 40 L70 40 Z" fill="url(#epi)"/>
+          <!-- 曲线 f(x)=0.0016(x-160)^2+110 近似用二次贝塞尔 -->
+          <path d="M70 200 Q235 20 400 276" fill="none" stroke="url(#curve)" stroke-width="4" stroke-linecap="round"/>
+          <!-- 切线（在曲线下方） -->
+          <path d="M118 285 L332 148" stroke="#e0561a" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
+          <!-- 弦（在曲线上方） -->
+          <path d="M118 190 L332 232" stroke="#00806f" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 端点与切点 -->
+          <circle cx="118" cy="190" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="332" cy="232" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="225" cy="128" r="6" fill="#e0561a" stroke="#fff" stroke-width="2.5"/>
+          <text x="104" y="180" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">A</text>
+          <text x="342" y="228" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">B</text>
+          <!-- 弦上插值点 -->
+          <circle cx="225" cy="211" r="5" fill="#00806f" stroke="#fff" stroke-width="2"/>
+          <!-- 标注 -->
+          <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600">
+            <text x="252" y="62" fill="#1744a6">上图集 epi f</text>
+            <text x="346" y="196" fill="#e0561a">切线在下方</text>
+            <text x="252" y="254" fill="#00806f">弦在上方</text>
+          </g>
+          <!-- 公式小牌 -->
+          <g transform="translate(70 306)">
+            <rect width="300" height="22" rx="7" fill="#ffffff" opacity=".85"/>
+            <text x="10" y="15.5" font-family="'JetBrains Mono',Consolas,monospace" font-size="11.5" fill="#2b4668">f((1−λ)a + λb) ≤ (1−λ)f(a) + λf(b)</text>
+          </g>
+        </svg>
+        <div class="fig-cap">
+          <span>凸集：连线不出界 · 凸函数：弦在曲线上方</span>
+          <code>f 凸 ⇔ epi f 凸</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 凸性实验 ===== -->
+  <section class="block" id="micro">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">SERIES A · 5 MICRO EXPERIMENTS</span>
+          <h2>凸性实验 · 5 站微实验</h2>
+          <p>从「凸集」一路走到「凸集性质」。每站只有十来 KB、不依赖任何外部库，页脚可以直接跳到下一站。</p>
+        </div>
+        <span class="sec-tag blue">零依赖 · 可离线</span>
+      </div>
+
+      <div class="grid five">
+        <a class="card" href="convex-optimization/凸性实验/01-凸集.html">
+          <span class="num">01</span>
+          <h3>凸集</h3>
+          <p class="q">两点之间，能一直走直线吗？</p>
+          <p class="desc">任取集合里两点 A、B，若整条线段 (1−λ)A + λB 都留在集合内，它就是凸集。线段变红，说明找到了反例。</p>
+          <div class="tags"><span>圆盘</span><span>矩形</span><span>圆环</span><span>L 形</span><span>圆周</span></div>
+          <span class="go">打开实验 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="convex-optimization/凸性实验/02-凸函数.html">
+          <span class="num">02</span>
+          <h3>凸函数</h3>
+          <p class="q">弦和曲线，哪一个更高？</p>
+          <p class="desc">任取两个输入，函数图像始终不高于连接两端的弦：f((1−λ)a+λb) ≤ (1−λ)f(a)+λf(b)。</p>
+          <div class="tags"><span>二次函数</span><span>绝对值</span><span>直线</span><span>开口向下</span><span>双谷</span></div>
+          <span class="go">打开实验 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="convex-optimization/凸性实验/03-三维上图集.html">
+          <span class="num">03</span>
+          <h3>三维上图集</h3>
+          <p class="q">把曲面上方的空间也算进去</p>
+          <p class="desc">epi f = {(x, y, z) | z ≥ f(x, y)}。把两端抬离曲面，看连接它们的线段会不会穿到曲面下方——不穿，就是凸函数。</p>
+          <div class="tags"><span>圆碗</span><span>狭谷</span><span>马鞍面</span></div>
+          <span class="go">打开实验 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="convex-optimization/凸性实验/04-下水平集.html">
+          <span class="num">04</span>
+          <h3>下水平集</h3>
+          <p class="q">给函数划一条高度线</p>
+          <p class="desc">把所有 f(x) ≤ α 的输入收集起来。凸函数的下水平集一定凸，反过来却不成立——拖动 α 看绿色数轴上有没有缺口。</p>
+          <div class="tags"><span>抛物线</span><span>双谷</span><span>三次函数</span><span>常数函数</span></div>
+          <span class="go">打开实验 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="convex-optimization/凸性实验/05-凸集性质.html">
+          <span class="num">05</span>
+          <h3>凸集性质</h3>
+          <p class="q">哪些操作能保持凸性？</p>
+          <p class="desc">从连接两点出发，看多个点如何生成凸包、两个凸集如何组合、图形变形后是否仍然凸。交集保凸，并集未必。</p>
+          <div class="tags"><span>凸组合</span><span>交集</span><span>并集</span><span>仿射变换</span><span>直线截面</span></div>
+          <span class="go">打开实验 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 综合实验室 ===== -->
+  <section class="block" id="labs">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">SERIES B · 2 COMPREHENSIVE LABS</span>
+          <h2>综合实验室 · 2D / 3D 大场景</h2>
+          <p>把前面几个概念放进同一个可玩的几何场景，带「自动找反例」和三维视角。</p>
+        </div>
+        <span class="sec-tag teal">需联网加载 three.js</span>
+      </div>
+
+      <div class="grid two">
+        <a class="card big" href="convex-optimization/凸集与凸函数实验室.html">
+          <span class="num">LAB 01 · 112 KB</span>
+          <h3>凸集与凸函数 · 几何实验室</h3>
+          <p class="q">连线检验 + 弦线 / 切线 / 3D 弦检验，一个页面练完两种判定</p>
+          <div class="split">
+            <div class="panel">
+              <b><i class="dot-blue"></i><span>凸集 · 连线检验</span></b>
+              <p>圆盘、椭圆、凸六边形、月牙、L 形、五角星、圆环 7 个集合，2D 平面 / 3D 空间切换；拖 A、B、自动找反例、λ 滑块让 P 沿线段行走。</p>
+            </div>
+            <div class="panel">
+              <b><i class="dot-teal"></i><span>凸函数 · 弦线与切线</span></b>
+              <p>7 个平面函数（抛物线、四次方、指数、正弦……）+ 5 个三维曲面（碗、狭谷、平底碗、马鞍、香蕉谷）；弦线 / 切线支撑 / 3D 弦检验，可叠加「上镜图」，带 Jensen 插值点。</p>
+            </div>
+          </div>
+          <div class="tags"><span>2D / 3D</span><span>自动找反例</span><span>上镜图</span><span>Jensen 不等式</span></div>
+          <span class="go">打开实验室 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card big" href="convex-optimization/梯度下降实验室.html">
+          <span class="num">LAB 02 · 108 KB</span>
+          <h3>梯度迭代法 · 交互实验</h3>
+          <p class="q">沿负梯度方向更新坐标，一手掌控步长、迭代与几何直觉</p>
+          <div class="split">
+            <div class="panel">
+              <b><i class="dot-orange"></i><span>选地形与步长</span></b>
+              <p>圆碗（κ = 1 良态）、狭谷（κ = 10 病态）、香蕉谷（非凸，仅作对比）；步长 α 可拖动或输入，标出安全区 1/L 与 2/L 临界。</p>
+            </div>
+            <div class="panel">
+              <b><i class="dot-blue"></i><span>迭代过程与几何直觉</span></b>
+              <p>继续迭代 / 单步（最多 26 步）；实时显示函数值、坐标、梯度长度 ‖∇f‖、本步位移与函数值曲线；切平面、梯度箭头、地面投影。</p>
+            </div>
+          </div>
+          <div class="tags"><span>条件数 κ</span><span>步长安全区</span><span>切平面</span><span>收敛曲线</span></div>
+          <span class="go">打开实验室 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 简版 ===== -->
+  <section class="block" id="lite">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">LITE VERSION · SINGLE FILE</span>
+          <h2>简版 · 梯度迭代法</h2>
+        </div>
+        <span class="sec-tag orange">16 KB · 零外部依赖</span>
+      </div>
+
+      <a class="card wide" href="convex-optimization/梯度迭代法.html">
+        <div class="left">
+          <h3>梯度迭代法（轻量版）</h3>
+          <p class="desc">纯 Canvas 自绘三维曲面，不加载任何库；三维 / 俯视 / 正视 / 侧视随手切换，拖动旋转、滚轮缩放、点击曲面换起点。步长滑条 + 单步迭代 + 函数值变化曲线，离线或弱网也能秒开。</p>
+          <div class="tags"><span>圆碗</span><span>狭谷</span><span>香蕉谷</span><span>离线可用</span><span>点击曲面选起点</span></div>
+        </div>
+        <div class="formula" aria-hidden="true">
+          f(x,y) = ½(x² + y²)<br>
+          (x, y) ← (x, y) − α ∇f(x, y)
+        </div>
+        <span class="cta">打开简版 <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== 学习路线 ===== -->
+  <section class="block" id="route">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">ROADMAP · 一条主线</span>
+          <h2>推荐学习路线</h2>
+          <p>凸集（连线不出界）→ 凸函数（弦在曲线上方）→ 上图集（凸函数 ⇔ 上图集凸）→ 下水平集 → 保凸运算 → 用梯度找最低点。</p>
+        </div>
+      </div>
+      <div class="road">
+        <a class="step" href="convex-optimization/凸性实验/01-凸集.html"><b>01</b><span>凸集</span></a>
+        <span class="sep" aria-hidden="true">→</span>
+        <a class="step" href="convex-optimization/凸性实验/02-凸函数.html"><b>02</b><span>凸函数</span></a>
+        <span class="sep" aria-hidden="true">→</span>
+        <a class="step" href="convex-optimization/凸性实验/03-三维上图集.html"><b>03</b><span>上图集</span></a>
+        <span class="sep" aria-hidden="true">→</span>
+        <a class="step" href="convex-optimization/凸性实验/04-下水平集.html"><b>04</b><span>下水平集</span></a>
+        <span class="sep" aria-hidden="true">→</span>
+        <a class="step" href="convex-optimization/凸性实验/05-凸集性质.html"><b>05</b><span>凸集性质</span></a>
+        <span class="sep" aria-hidden="true">→</span>
+        <a class="step" href="convex-optimization/凸集与凸函数实验室.html"><b>LAB</b><span>几何实验室</span></a>
+        <span class="sep" aria-hidden="true">→</span>
+        <a class="step end" href="convex-optimization/梯度下降实验室.html"><b>GD</b><span>梯度下降实验室</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong>HTML 概念实验室</strong> · 单文件交互演示合集，当前主题：凸优化（最优化方法）。</p>
+      <p>8 个实验文件与原始《凸优化期末复习》资料逐字节一致，未作改动。</p>
+    </div>
+    <div class="flinks">
+      <a href="https://github.com/goolw374-arch/html-concept-labs" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      <a href="README.md">README</a>
+      <a href="#micro">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

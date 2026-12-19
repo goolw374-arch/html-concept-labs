@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f3f7fc">
+<title>梯度迭代法 · 凸优化交互实验</title>
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --serif:"Noto Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Text","Segoe UI Symbol","Times New Roman",Georgia,serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ink:#0f2742;
+  --ink-2:#2b4668;
+  --muted:#6b84a1;
+  --soft:#93a9c2;
+  --line:#e3ecf6;
+  --blue:#2563eb;
+  --blue-deep:#1d4ed8;
+  --blue-soft:#eff5ff;
+  --orange:#ff5a1f;
+  --teal:#0f8aa3;
+  --green:#0f8a5f;
+  --red:#d64545;
+  --bg:#f3f7fc;
+  --card:#ffffff;
+  --shadow-card:0 26px 60px -42px rgba(30,64,120,.42), 0 2px 0 rgba(255,255,255,.8) inset;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);
+  font-family:var(--sans);background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 8% -8%, #e7f1fd 0%, rgba(231,241,253,0) 62%),
+    radial-gradient(900px 480px at 96% 0%, #edf4ff 0%, rgba(237,244,255,0) 58%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+sub{font-size:.68em;line-height:0}
+
+/* ===== 页面骨架 ===== */
+.app{width:100%;max-width:1920px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:0 30px 10px;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:11px 4px 9px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{
+  width:46px;height:46px;flex:0 0 auto;border-radius:13px;
+  background:linear-gradient(150deg,#3178f2 0%,#1d55d6 100%);color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 12px 24px -12px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-kicker{font-size:12px;line-height:1.3;letter-spacing:.14em;color:#647d9c;font-weight:600;white-space:nowrap}
+.brand-kicker .k-sep{margin:0 5px;color:#a7bcd6}
+.brand-title{margin:0;font-size:33px;font-weight:800;line-height:1.08;letter-spacing:.012em;color:#0d2544;white-space:nowrap}
+.header-formula{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0;text-align:right}
+.formula-main{font-family:var(--math);font-style:italic;font-weight:600;font-size:28px;line-height:1.12;color:#0f2742;white-space:nowrap;letter-spacing:.005em}
+.formula-main.small{font-size:24px;letter-spacing:0}
+.header-formula-sub{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:#7b93b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.header-formula-sub #funcIdx{font-family:var(--mono);font-weight:700;color:var(--blue)}
+.header-formula-sub .sep{color:#b5c7dc}
+
+.layout{
+  flex:1 1 auto;min-height:0;
+  height:calc(100vh - 118px);height:calc(100dvh - 118px);min-height:600px;
+  display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:0;
+  border-radius:26px;border:1px solid #dfe9f5;background:var(--card);
+  box-shadow:var(--shadow-card);overflow:hidden;
+}
+
+/* ===== 三维舞台 ===== */
+.stage{
+  position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(720px 520px at 50% 42%, #ffffff 0%, rgba(255,255,255,0) 72%),
+    linear-gradient(160deg,#f6faff 0%,#eef6fe 56%,#e9f3fd 100%);
+}
+.stage::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background-image:radial-gradient(#c9def3 .7px, transparent .7px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,.55), transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,.55), transparent 72%);
+  opacity:.5;
+}
+.canvas-wrap{position:absolute;inset:0;z-index:0}
+.canvas-wrap canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+
+.labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#tickLabels,#worldLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tick-label{
+  position:absolute;top:0;left:0;font-family:var(--mono);font-size:10px;font-weight:500;
+  color:#4a6a92;letter-spacing:.01em;white-space:nowrap;will-change:transform;
+  text-shadow:0 1px 0 rgba(255,255,255,.85);
+}
+.axis-title{
+  position:absolute;top:0;left:0;font-family:var(--math);font-style:italic;font-weight:700;font-size:17px;
+  color:#0f2c4f;white-space:nowrap;will-change:transform;text-shadow:0 1px 0 rgba(255,255,255,.85);
+}
+.axis-title.z-title{font-family:var(--serif);font-style:italic;font-weight:600;font-size:12.5px;color:#0e7490;letter-spacing:.01em}
+.world-label{position:absolute;top:0;left:0;white-space:nowrap;will-change:transform;font-family:var(--mono);font-weight:700;line-height:1}
+.label-xk{
+  padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:600;color:#fff;background:#0f2138;
+  box-shadow:0 6px 14px -6px rgba(15,33,56,.5);letter-spacing:.01em;
+}
+.label-arrow{
+  padding:3px 7px;border-radius:7px;font-size:10px;letter-spacing:.02em;
+  border:1px solid transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.label-arrow.neg{color:#15803d;background:rgba(255,255,255,.92);border-color:rgba(22,163,74,.42);box-shadow:0 3px 8px rgba(15,40,70,.10)}
+.label-arrow.pos{color:#c2410c;background:rgba(255,255,255,.92);border-color:rgba(234,88,12,.42);box-shadow:0 3px 8px rgba(15,40,70,.10)}
+
+/* 图例 */
+.stage-legend{
+  position:absolute;top:22px;left:22px;z-index:4;
+  display:flex;align-items:center;gap:16px;padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.72);border:1px solid #e1ecf9;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:12px;font-weight:500;color:#2a4567;white-space:nowrap;
+  box-shadow:0 8px 20px -16px rgba(30,64,120,.35);
+}
+.lg-item{display:inline-flex;align-items:center;gap:6px}
+.lg-dot{width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px rgba(255,90,31,.18)}
+.lg-line{width:18px;height:2.5px;border-radius:2px;background:var(--orange)}
+.lg-ring{width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #0f766e;box-shadow:0 0 0 1.5px rgba(15,118,110,.18)}
+
+/* 视角按钮 */
+.stage-actions{position:absolute;top:20px;right:20px;z-index:5;display:flex;align-items:center;gap:8px}
+.view-switch{
+  display:flex;gap:2px;padding:3px;border-radius:999px;
+  background:rgba(255,255,255,.82);border:1px solid #e0ebf8;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 8px 20px -16px rgba(30,64,120,.35);
+}
+.view-btn{
+  border:none;background:transparent;cursor:pointer;padding:6px 11px;border-radius:999px;
+  font-size:12px;font-weight:500;color:#4a6688;white-space:nowrap;transition:background .2s,color .2s;
+}
+.view-btn:hover{color:#1d4ed8;background:#eef5ff}
+.view-btn.is-active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 4px 10px -6px rgba(37,99,235,.7)}
+.view-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.restore-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid #dce8f6;background:rgba(255,255,255,.86);color:#31517a;
+  font-size:12px;font-weight:500;white-space:nowrap;
+  box-shadow:0 8px 20px -16px rgba(30,64,120,.35);
+  transition:background .18s,color .18s,border-color .18s;
+}
+.restore-btn:hover{background:#fff;border-color:#b9d2f2;color:var(--blue-deep)}
+.restore-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* 小地图：x-y 平面投影 */
+.minimap{
+  position:absolute;left:20px;bottom:48px;z-index:4;width:176px;
+  padding:9px 10px 8px;border-radius:14px;
+  background:rgba(255,255,255,.82);border:1px solid #dfeaf7;
+  box-shadow:0 12px 26px -20px rgba(30,64,120,.4);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+}
+.minimap.is-hidden{opacity:0;transform:translateY(6px)}
+.minimap-head{
+  display:flex;align-items:center;gap:5px;margin-bottom:5px;
+  font-family:var(--mono);font-size:8.5px;font-weight:500;letter-spacing:.03em;
+  color:#8298b4;white-space:nowrap;
+}
+.minimap-head .mm-title{color:#2a4b74;font-weight:600;margin-right:auto}
+.minimap-head .mm-dot{width:4px;height:4px;flex:0 0 auto;border-radius:50%;background:var(--orange)}
+.minimap svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* 提示与 toast */
+.stage-hint{
+  position:absolute;left:50%;bottom:16px;z-index:4;transform:translateX(-50%);
+  font-size:12px;font-weight:500;color:#7f97b4;white-space:nowrap;letter-spacing:.03em;pointer-events:none;
+}
+.stage-toast{
+  position:absolute;left:50%;bottom:58px;z-index:6;transform:translate(-50%,8px);
+  display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);
+  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:500;line-height:1.35;white-space:nowrap;
+  color:#234a7a;background:rgba(255,255,255,.94);border:1px solid #cfe0f5;
+  box-shadow:0 12px 26px -16px rgba(30,64,120,.4);
+  opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s ease;
+}
+.stage-toast.show{opacity:1;transform:translate(-50%,0)}
+.stage-toast.success{border-color:#b9e2cf;background:#f2fbf7;color:#0f7a52}
+.stage-toast.danger{border-color:#f3c6c6;background:#fff5f4;color:#c0392b}
+.stage-toast.info{border-color:#cfe0f5;background:#f4f9ff;color:#23538f}
+.toast-dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:currentColor}
+
+.fallback{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:28px;background:rgba(247,251,255,.96);color:var(--ink);text-align:center}
+.fallback[hidden]{display:none}
+.fallback-card{max-width:320px}
+.fallback-card strong{display:block;font-size:19px;font-weight:700;margin-bottom:8px}
+.fallback-card span{display:block;font-size:13px;line-height:1.7;color:#6683a3}
+
+/* ===== 控制面板 ===== */
+.panel{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line)}
+.panel-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 24px 3px}
+.panel-kicker{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;color:#8ba1bd}
+.link-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;
+  border:1px solid transparent;background:transparent;cursor:pointer;
+  font-size:11.5px;font-weight:500;color:#5b789b;white-space:nowrap;
+  transition:background .18s,color .18s,border-color .18s;
+}
+.link-btn:hover{background:#f1f6fd;border-color:#dbe8f7;color:var(--blue-deep)}
+.link-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.panel-scroll{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  padding:2px 24px 8px;
+  scrollbar-width:thin;scrollbar-color:#c8daee transparent;
+  overscroll-behavior:contain;
+}
+.panel-scroll::-webkit-scrollbar{width:5px}
+.panel-scroll::-webkit-scrollbar-thumb{background:#c8daee;border-radius:99px}
+
+.panel-sec{padding:7px 0 9px;border-top:1px solid var(--line)}
+.panel-sec-first{border-top:none;padding-top:4px}
+.sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:5px;min-width:0}
+.sec-head .num{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.02em}
+.sec-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.015em;color:#0d2544;white-space:nowrap}
+.sec-note{margin-left:auto;font-size:11px;font-weight:500;color:#8aa0bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 地形卡 */
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.preset{
+  position:relative;display:flex;flex-direction:row;align-items:center;gap:6px;
+  padding:5px 7px;border-radius:10px;cursor:pointer;text-align:left;
+  border:1px solid #e0eaf6;background:#fbfdff;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.preset:hover{background:#fff;border-color:#bcd4f2;transform:translateY(-1px)}
+.preset.is-active{background:#f3f8ff;border-color:var(--blue);box-shadow:0 5px 14px -10px rgba(37,99,235,.55);transform:translateY(-1px)}
+.preset.is-active::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.14)}
+.preset:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.preset[data-preset="bowl"]{--art:#ff5a1f}
+.preset[data-preset="valley"]{--art:#2563eb}
+.preset[data-preset="banana"]{--art:#c62f84}
+.preset-art{display:block;width:24px;height:18px;margin:0;flex:0 0 auto;color:var(--art)}
+.preset-art svg{display:block;width:100%;height:100%;overflow:visible}
+.preset-text{display:flex;flex-direction:column;min-width:0}
+.preset-name{display:block;font-size:11px;font-weight:700;line-height:1.2;color:#0f2742;white-space:nowrap}
+.preset-sub{display:block;margin-top:0;font-size:8px;font-weight:500;line-height:1.25;color:#7f97b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 起点 */
+.start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-top:6px}
+.start-field{display:flex;flex-direction:column;gap:0;min-width:0;cursor:pointer}
+.start-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.start-key{font-family:var(--mono);font-size:9.5px;font-weight:600;color:#5f7d9f;letter-spacing:.02em}
+.start-out{font-family:var(--mono);font-size:11px;font-weight:700;color:#0f2742;font-variant-numeric:tabular-nums}
+.start-range{--track:linear-gradient(90deg,#a9c9fa 0%,#2563eb var(--p,50%),#dfe9f6 var(--p,50%),#dfe9f6 100%);height:19px}
+.start-range::-webkit-slider-runnable-track{height:5px}
+.start-range::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4.5px;border-width:2.5px}
+.start-range::-moz-range-track{height:5px}
+.start-range::-moz-range-thumb{width:11px;height:11px}
+
+/* 通用滑块 */
+.slider-wrap{position:relative;margin-top:4px}
+.alpha-slider-wrap{padding-bottom:10px}
+input[type=range].range{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;height:20px;margin:0;padding:0;
+  background:transparent;cursor:pointer;
+}
+input[type=range].range::-webkit-slider-runnable-track{height:7px;border-radius:99px;background:var(--track,#dfe9f6);box-shadow:inset 0 0 0 1px rgba(37,99,235,.06)}
+input[type=range].range::-moz-range-track{height:7px;border-radius:99px;background:var(--track,#dfe9f6);box-shadow:inset 0 0 0 1px rgba(37,99,235,.06)}
+input[type=range].range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-5.5px;border-radius:50%;
+  background:#2563eb;border:2.5px solid #fff;
+  box-shadow:0 2px 8px rgba(37,99,235,.45),0 0 0 1px rgba(37,99,235,.25);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+input[type=range].range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 8px rgba(37,99,235,.45),0 0 0 1px rgba(37,99,235,.25)}
+input[type=range].range:hover::-webkit-slider-thumb{transform:scale(1.08)}
+input[type=range].range:focus-visible{outline:none}
+input[type=range].range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(37,99,235,.24),0 2px 8px rgba(37,99,235,.45)}
+.alpha-slider{--track:linear-gradient(90deg,#2563eb 0%,#2563eb var(--p,26%),#dfe9f6 var(--p,26%),#dfe9f6 100%)}
+.slider-marks{
+  position:absolute;left:9px;right:9px;top:19px;height:12px;
+  pointer-events:none;font-family:var(--mono);font-size:8px;font-weight:500;color:#8ea3bd;
+}
+.slider-marks .mark{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.slider-marks .mark::before{content:"";position:absolute;left:50%;top:-3px;width:1px;height:3px;background:#b9cde5}
+.alpha-limits{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-2px;font-family:var(--mono);font-size:9px;font-weight:500;color:#8ca2bd}
+.alpha-limits span:nth-child(2){font-family:var(--sans);letter-spacing:.02em;color:#9db0c8}
+
+/* 步长 */
+.alpha-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.alpha-main{display:flex;align-items:baseline;gap:5px;min-width:0}
+.alpha-sym{font-family:var(--serif);font-style:italic;font-size:17px;color:#7f9abc;line-height:1}
+.alpha-value-input{
+  width:4.1em;margin:0;padding:0 2px 1px;border:none;border-bottom:1px dashed #c3d6ec;border-radius:0;
+  background:transparent;outline:none;color:var(--blue);
+  font-family:var(--mono);font-size:25px;font-weight:700;line-height:1;letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;
+  transition:border-color .18s,background .18s;
+}
+.alpha-value-input::-webkit-outer-spin-button,.alpha-value-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.alpha-value-input:hover{border-bottom-color:#8fb6ee;background:#f5f9ff}
+.alpha-value-input:focus{border-bottom-color:var(--blue);background:#f2f7ff;color:var(--blue-deep)}
+.alpha-cur{font-size:10.5px;font-weight:500;color:#93a9c3;white-space:nowrap;margin-left:2px}
+.alpha-badge{flex:0 0 auto;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.alpha-badge.ok{background:#e8f6ef;color:#12724e}
+.alpha-badge.warn{background:#fff4dd;color:#9a6206}
+.alpha-badge.danger{background:#feeceb;color:#b93227}
+.alpha-sub{margin-top:2px;font-family:var(--mono);font-size:10px;line-height:1.35;color:#8aa0bc}
+.alpha-sub #alphaRatio{color:#345a88;font-weight:600}
+.quick-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.chip{
+  padding:4px 3px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  border:1px solid #dce8f6;background:#f8fbff;
+  font-size:10.5px;font-weight:500;color:#3f6088;
+  transition:background .18s,color .18s,border-color .18s,transform .18s;
+}
+.chip:hover{background:#fff;border-color:#a9c9f5;color:var(--blue-deep)}
+.chip:active{transform:scale(.97)}
+.chip.is-active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.advice-box{margin:7px 0 0;padding:6px 10px;border-radius:11px;background:var(--blue-soft);border:1px solid #dfeafb;font-size:11px;line-height:1.55;color:#31578a;min-height:0}
+
+/* 迭代控制 */
+.transport{display:flex;align-items:center;gap:8px}
+.btn-primary{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:40px;padding:0 12px;border:none;border-radius:11px;cursor:pointer;
+  background:linear-gradient(150deg,#2c6ef2 0%,#1e56dd 100%);color:#fff;
+  font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 10px 20px -12px rgba(37,99,235,.8), inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .16s,box-shadow .16s,filter .16s;
+}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn-ghost{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:40px;padding:0 11px;border-radius:11px;cursor:pointer;
+  border:1px solid #d7e4f4;background:#fff;color:#1f406d;
+  font-size:13px;font-weight:600;white-space:nowrap;
+  transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.btn-ghost:hover{background:#f5f9ff;border-color:#a9c9f5;color:var(--blue-deep)}
+.btn-ghost:active{transform:scale(.98)}
+.btn-ghost:disabled{opacity:.4;cursor:default;pointer-events:none}
+.btn-ghost:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn-icon{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:40px;padding:0;border-radius:11px;cursor:pointer;
+  border:1px solid #d7e4f4;background:#fff;color:#31517a;
+  transition:background .18s,border-color .18s,color .18s,transform .18s,opacity .18s;
+}
+.btn-icon:hover{background:#f5f9ff;border-color:#a9c9f5;color:var(--blue-deep)}
+.btn-icon:active{transform:scale(.96)}
+.btn-icon:disabled{opacity:.35;cursor:default;pointer-events:none}
+.btn-icon:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.k-row{display:flex;align-items:center;gap:9px;margin-top:7px}
+.k-label{flex:0 0 auto;font-size:11px;font-weight:600;color:#5f7d9f;white-space:nowrap}
+.k-row input[type=range].range{flex:1 1 auto;min-width:0}
+.k-range{--track:linear-gradient(90deg,#2563eb 0%,#2563eb var(--p,0%),#dfe9f6 var(--p,0%),#dfe9f6 100%);height:18px}
+.k-range::-webkit-slider-runnable-track{height:5px}
+.k-range::-webkit-slider-thumb{width:15px;height:15px;margin-top:-5px;border-width:2.5px}
+.k-range::-moz-range-thumb{width:11px;height:11px}
+.k-out{flex:0 0 auto;min-width:24px;text-align:right;font-family:var(--mono);font-size:14px;font-weight:700;color:#0f2742;font-variant-numeric:tabular-nums}
+.k-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.dock-k{font-family:var(--mono);font-size:10.5px;font-weight:600;color:#6c88a8;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dock-k span{color:#a0b4cb;font-weight:500}
+.k-max{font-size:10.5px;font-weight:500;color:#8aa0bc;white-space:nowrap;margin-right:auto;margin-left:4px}
+.speed-chip{
+  min-width:38px;height:24px;padding:0 9px;border-radius:999px;border:1px solid #d7e4f4;background:#fff;cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;color:#3d5f88;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.speed-chip:hover{background:#f1f6fd;border-color:#a9c9f5;color:var(--blue-deep)}
+.speed-chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* 迭代过程与图表 */
+.status-pill{margin-left:auto;display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.status-pill.is-paused{background:#eaf6f4;color:#0f7a6b}
+.status-pill.is-running{background:#e9f1ff;color:#1d55d6}
+.status-pill.is-done{background:#e8f6ef;color:#12724e}
+.status-pill.is-danger{background:#feeceb;color:#b93227}
+.proc-stats{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:18px;align-items:end}
+.stat{min-width:0}
+.stat-coord{text-align:right}
+.stat-label{display:block;font-size:10.5px;font-weight:500;line-height:1.35;color:#7e97b5;white-space:nowrap}
+.stat-value{display:block;margin-top:1px;font-family:var(--mono);font-weight:700;color:#0d2544;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-value.big{font-size:22px;line-height:1.12;letter-spacing:-.03em}
+.stat-value.mono{font-size:12.5px;font-weight:600;color:#28466d;line-height:1.45}
+.proc-sub{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:5px}
+.mini-stat{display:inline-flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+.mini-label{font-size:10px;font-weight:500;color:#7e97b5}
+.mini-val{font-family:var(--mono);font-size:11px;font-weight:700;color:#28466d;font-variant-numeric:tabular-nums}
+.chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px;padding-top:7px;border-top:1px dashed #e0ebf7}
+.chart-head h4{margin:0;font-size:12.5px;font-weight:700;color:#0d2544;letter-spacing:.01em}
+.chart-head span{font-size:10.5px;color:#8aa0bc;white-space:nowrap}
+.f-chart{display:block;width:100%;height:auto;margin-top:3px;overflow:visible}
+
+/* 几何开关 */
+.toggle-grid{display:grid;grid-template-columns:repeat(4,auto);gap:5px 8px;justify-content:space-between;align-items:center}
+.toggle{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none;font-size:11px;font-weight:500;color:#35547a;min-width:0}
+.toggle input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.toggle-track{position:relative;flex:0 0 auto;width:25px;height:14px;border-radius:999px;background:#d5e2f1;transition:background .2s ease}
+.toggle-thumb{position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,40,80,.25);transition:transform .2s ease}
+.toggle input:checked + .toggle-track{background:var(--blue)}
+.toggle input:checked + .toggle-track .toggle-thumb{transform:translateX(11px)}
+.toggle input:focus-visible + .toggle-track{box-shadow:0 0 0 3px rgba(37,99,235,.24)}
+.toggle-text{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 算式卡 */
+.eq-card{padding:9px 12px 10px;border-radius:13px;background:#f4f9ff;border:1px solid #dbe9fa}
+.stage-eq{
+  position:absolute;right:20px;bottom:46px;z-index:4;width:292px;
+  background:rgba(255,255,255,.88);border-color:#d6e6f8;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 12px 28px -20px rgba(30,64,120,.42);
+}
+.eq-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:11px;font-weight:600;color:#6b87a8}
+.eq-head span{display:block;white-space:nowrap}
+.eq-head #eqLabel{font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:.01em;font-weight:600}
+.eq-body{font-family:var(--mono);font-size:11.5px;line-height:1.72;color:#3d5f88;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.eq-body .eq-alpha{color:var(--blue);font-weight:700}
+.eq-body .eq-grad{color:#0e7490;font-weight:600}
+.eq-body .eq-result{color:#0d2544;font-weight:700}
+.eq-body .eq-op{color:#8aa3c0}
+
+/* 底部公式栏 */
+.formula-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:7px 8px 0}
+.fb-math{display:flex;align-items:baseline;gap:16px;min-width:0;font-family:var(--math);font-style:italic;color:#23446f;white-space:nowrap;overflow:hidden}
+.fb-grad{font-family:"Segoe UI Symbol","Cambria Math","Times New Roman",var(--sans);font-style:normal;font-size:15px;color:#0f766e;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.fb-rule{font-size:17px;font-weight:600;color:#163a63;letter-spacing:.005em}
+.fb-note{font-size:12px;font-weight:500;color:#7f97b4;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* ===== 响应式 ===== */
+@media (max-width:1120px){
+  .layout{grid-template-columns:minmax(0,1fr) 376px}
+  .app{padding:0 18px 16px}
+  .panel-top{padding:14px 20px 5px}
+  .panel-scroll{padding:2px 20px 18px}
+  .brand-title{font-size:34px}
+  .formula-main{font-size:27px}
+  .fb-grad{max-width:36vw}
+}
+@media (max-width:940px){
+  .topbar{padding:16px 4px 12px}
+  .layout{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);overflow:visible}
+  .stage{height:62vh;height:62svh;min-height:460px;max-height:640px;border-radius:26px 26px 0 0}
+  .panel{height:auto;border-left:none;border-top:1px solid var(--line);border-radius:0 0 26px 26px}
+  .panel-scroll{overflow:visible;padding-bottom:20px}
+  .formula-bar{flex-direction:column;align-items:flex-start;gap:6px;padding:13px 6px 2px}
+  .fb-note{text-align:left;white-space:normal}
+  .fb-math{flex-wrap:wrap;gap:4px 14px;white-space:normal}
+  .fb-grad{max-width:none}
+  .header-formula-sub{display:none}
+}
+@media (max-width:700px){
+  .app{padding:0 10px 14px}
+  .topbar{padding:12px 4px 10px;gap:10px;align-items:flex-start}
+  .brand{gap:10px}
+  .brand-mark{width:42px;height:42px;border-radius:12px}
+  .brand-mark svg{width:26px;height:26px}
+  .brand-kicker{font-size:9.5px;letter-spacing:.1em}
+  .brand-title{font-size:27px}
+  .formula-main{font-size:19px;padding-top:6px}
+  .formula-main.small{font-size:15px;white-space:normal;line-height:1.25;text-align:right}
+  .layout{border-radius:20px}
+  .stage{height:58svh;min-height:430px;max-height:560px;border-radius:20px 20px 0 0}
+  .stage-legend{top:10px;left:10px;gap:10px;padding:6px 10px;font-size:10.5px}
+  .lg-line{width:13px}
+  .stage-actions{top:52px;right:10px;gap:6px}
+  .view-btn{padding:5px 8px;font-size:10.5px}
+  .restore-btn{padding:6px 9px;font-size:10.5px}
+  .minimap{display:none}
+  .stage-hint{font-size:10.5px;bottom:11px;letter-spacing:.01em}
+  .stage-toast{bottom:40px;font-size:11px;padding:7px 11px}
+  .panel-top{padding:13px 16px 4px}
+  .panel-scroll{padding:2px 16px 16px}
+  .panel-sec{padding:13px 0 14px}
+  .sec-head h3{font-size:15px}
+  .preset-art{height:22px}
+  .preset-name{font-size:12px}
+  .preset-sub{font-size:9px}
+  .alpha-value-input{font-size:26px}
+  .advice-box{font-size:11.5px;padding:9px 11px}
+  .btn-primary{height:44px;font-size:13.5px}
+  .btn-ghost{height:44px;padding:0 11px;font-size:12.5px}
+  .btn-icon{height:44px;width:40px}
+  .stat-value.big{font-size:21px}
+  .tick-label{font-size:9px}
+  .axis-title{font-size:15px}
+  .axis-title.z-title{font-size:11px}
+}
+@media (max-height:760px) and (min-width:941px){
+  .topbar{padding:12px 4px 10px}
+  .brand-mark{width:44px;height:44px;border-radius:13px}
+  .brand-title{font-size:32px}
+  .formula-main{font-size:26px}
+  .layout{height:calc(100vh - 128px);height:calc(100dvh - 128px);min-height:540px}
+  .panel-sec{padding:11px 0 12px}
+  .preset-art{height:22px}
+  .advice-box{min-height:0;padding:8px 11px}
+  .stat-value.big{font-size:20px}
+  .formula-bar{padding:9px 8px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="31" height="31" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+          <path d="M24 24a2.2 2.2 0 0 1 4.4 0 4.4 4.4 0 0 1-8.8 0 6.6 6.6 0 0 1 13.2 0 8.8 8.8 0 0 1-17.6 0 11 11 0 0 1 22 0"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-kicker">凸优化 <span class="k-sep">/</span> 交互实验</span>
+        <h1 class="brand-title">梯度迭代法</h1>
+      </div>
+    </div>
+    <div class="header-formula">
+      <div class="formula-main" id="funcMain">f(x, y) = ½ (x² + y²)</div>
+      <div class="header-formula-sub">
+        <span id="funcIdx">01</span><span class="sep">·</span><span id="funcTag">凸二次 · 良态</span><span class="sep">·</span><span id="funcMeta">L = 1 · μ = 1 · κ = 1</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ===== 视图：三维舞台 ===== -->
+    <section class="stage" id="stage" aria-label="三维函数曲面与梯度下降迭代演示">
+      <div class="canvas-wrap" id="canvasWrap"></div>
+      <div class="labels" id="labels" aria-hidden="true">
+        <div id="tickLabels"></div>
+        <div id="worldLabels"></div>
+      </div>
+
+      <div class="stage-legend" aria-hidden="true">
+        <span class="lg-item"><span class="lg-dot"></span>当前点</span>
+        <span class="lg-item"><span class="lg-line"></span>迭代轨迹</span>
+        <span class="lg-item"><span class="lg-ring"></span>最低点</span>
+      </div>
+
+      <div class="stage-actions">
+        <div class="view-switch" role="group" aria-label="切换观察视角">
+          <button class="view-btn is-active" data-view="3d" type="button" aria-pressed="true">3D 视角</button>
+          <button class="view-btn" data-view="top" type="button" aria-pressed="false">俯视</button>
+          <button class="view-btn" data-view="side" type="button" aria-pressed="false">侧视</button>
+        </div>
+        <button class="restore-btn" id="restoreView" type="button" title="回到默认三维视角">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M5.2 9A8 8 0 1 1 4 14.5"/></svg>
+          <span>恢复视角</span>
+        </button>
+      </div>
+
+      <div class="minimap" id="miniMap" aria-hidden="true">
+        <div class="minimap-head">
+          <span class="mm-title">x-y 平面投影</span>
+          <span class="mm-dot"></span>
+          <span>等高线 · 轨迹</span>
+        </div>
+        <svg id="miniSvg" viewBox="0 0 162 122" aria-hidden="true"></svg>
+      </div>
+
+      <div class="stage-toast" id="stageToast" role="status" aria-live="polite">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span id="toastText"></span>
+      </div>
+
+      <div class="eq-card stage-eq">
+        <div class="eq-head">
+          <span>这一步在算什么</span>
+          <span id="eqLabel">k = 0 → 1</span>
+        </div>
+        <div class="eq-body" id="eqBody"></div>
+      </div>
+
+      <div class="stage-hint" aria-hidden="true">拖动旋转视角 · 滚轮缩放 · 点击曲面更换起点</div>
+
+      <div class="fallback" id="fallback" hidden>
+        <div class="fallback-card">
+          <strong>三维场景没有加载成功</strong>
+          <span>请刷新页面重试；如果仍然看不到曲面，请检查网络后重新打开。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：参数面板 ===== -->
+    <aside class="panel" aria-label="梯度下降参数面板">
+      <div class="panel-top">
+        <span class="panel-kicker">CONTROL DESK</span>
+        <button class="link-btn" id="resetAll" type="button" title="恢复全部默认设置">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M5.2 9A8 8 0 1 1 4 14.5"/></svg>
+          <span>重置全部</span>
+        </button>
+      </div>
+
+      <div class="panel-scroll">
+        <section class="panel-sec panel-sec-first">
+          <div class="sec-head">
+            <span class="num">01</span>
+            <h3>选地形与起点</h3>
+            <span class="sec-note">点击曲面也能选起点</span>
+          </div>
+          <div class="preset-grid" id="presetGrid" role="group" aria-label="选择目标函数">
+            <button class="preset is-active" data-preset="bowl" type="button" aria-pressed="true">
+              <span class="preset-art" aria-hidden="true">
+                <svg viewBox="0 0 96 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="48" cy="20" r="16.5" opacity=".26"/><circle cx="48" cy="20" r="11" opacity=".55" stroke-width="1.75"/><circle cx="48" cy="20" r="5.2" opacity=".95" stroke-width="1.9"/><circle cx="48" cy="20" r="1.8" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <span class="preset-text"><span class="preset-name">圆碗</span><span class="preset-sub">κ = 1 · 良态</span></span>
+            </button>
+            <button class="preset" data-preset="valley" type="button" aria-pressed="false">
+              <span class="preset-art" aria-hidden="true">
+                <svg viewBox="0 0 96 40" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="48" cy="20" rx="39" ry="16.5" opacity=".26"/><ellipse cx="48" cy="20" rx="27.5" ry="11.5" opacity=".55" stroke-width="1.75"/><ellipse cx="48" cy="20" rx="16" ry="6.6" opacity=".8" stroke-width="1.85"/><ellipse cx="48" cy="20" rx="5.5" ry="2.3" opacity="1" stroke-width="1.9"/><circle cx="48" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <span class="preset-text"><span class="preset-name">狭谷</span><span class="preset-sub">κ = 10 · 病态</span></span>
+            </button>
+            <button class="preset" data-preset="banana" type="button" aria-pressed="false">
+              <span class="preset-art" aria-hidden="true">
+                <svg viewBox="0 0 96 44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 12 Q48 -8 90 12" opacity=".28"/><path d="M6 21 Q48 1 90 21" opacity=".55"/><path d="M6 30 Q48 10 90 30" opacity=".8"/><path d="M6 39 Q48 19 90 39" opacity="1" stroke-width="1.9"/></svg>
+              </span>
+              <span class="preset-text"><span class="preset-name">香蕉谷</span><span class="preset-sub">非凸 · 挑战</span></span>
+            </button>
+          </div>
+          <div class="start-grid">
+            <label class="start-field" for="startX">
+              <span class="start-head"><span class="start-key">x₀</span><output class="start-out" id="startXOut">2.60</output></span>
+              <input class="range start-range" type="range" id="startX" min="-3.4" max="3.4" step="0.05" value="2.6" aria-label="起始点 x 坐标">
+            </label>
+            <label class="start-field" for="startY">
+              <span class="start-head"><span class="start-key">y₀</span><output class="start-out" id="startYOut">1.10</output></span>
+              <input class="range start-range" type="range" id="startY" min="-3.4" max="3.4" step="0.05" value="1.1" aria-label="起始点 y 坐标">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="num">02</span>
+            <h3>步长 α</h3>
+            <span class="sec-note">拖动滑条，或直接输入</span>
+          </div>
+          <div class="alpha-top">
+            <div class="alpha-main">
+              <span class="alpha-sym">α</span>
+              <input class="alpha-value-input" id="alphaValue" type="number" inputmode="decimal" step="0.001" value="0.640" aria-label="步长 α，可直接输入数值" title="拖动下方滑条，或直接在这里输入步长 α">
+              <span class="alpha-cur">当前步长</span>
+            </div>
+            <span class="alpha-badge ok" id="alphaBadge">安全区</span>
+          </div>
+          <div class="alpha-sub">
+            <span>= </span><span id="alphaRatio">0.32</span><span> × </span><span id="alphaCritText">2/L</span><span> = </span><span id="alphaRatio2">0.32</span><span> × </span><span id="alphaCritNum">2.000</span>
+          </div>
+          <div class="slider-wrap alpha-slider-wrap">
+            <input class="range alpha-slider" type="range" id="alphaSlider" min="0.05" max="1.3" step="0.01" value="0.32" aria-label="步长比例，相对于临界步长">
+            <div class="slider-marks" aria-hidden="true">
+              <span class="mark" id="mark1" style="left:36%">1/L</span>
+              <span class="mark" id="mark2" style="left:76%">2/L 临界</span>
+            </div>
+          </div>
+          <div class="alpha-limits" aria-hidden="true"><span id="alphaMin">0.100</span><span>步长 α 可调范围</span><span id="alphaMax">2.600</span></div>
+          <div class="quick-chips" id="quickChips"></div>
+          <p class="advice-box" id="alphaNote">步长偏小但绝对安全：稳步下降，到谷底需要更多步。</p>
+        </section>
+
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="num">03</span>
+            <h3>迭代控制</h3>
+            <span class="sec-note">自己掌控每一步</span>
+          </div>
+          <div class="transport">
+            <button class="btn-primary" id="playBtn" type="button" title="继续迭代（自动播放）" aria-label="继续迭代">
+              <svg id="iconPlay" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8.2 5.4v13.2L19 12z" fill="currentColor"/></svg>
+              <svg id="iconPause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="display:none"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+              <span id="playLabel">继续迭代</span>
+            </button>
+            <button class="btn-ghost" id="nextBtn" type="button" title="单步迭代（→）" aria-label="下一步">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5 13.5 12 8 17.5"/><path d="M16.5 6.5v11"/></svg>
+              <span>单步</span>
+            </button>
+            <button class="btn-icon" id="prevBtn" type="button" title="上一步（←）" aria-label="上一步">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/><path d="M7 6.5v11"/></svg>
+            </button>
+            <button class="btn-icon" id="resetBtn" type="button" title="回到起点" aria-label="回到起点">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M5.2 9A8 8 0 1 1 4 14.5"/></svg>
+            </button>
+          </div>
+          <div class="k-row">
+            <label class="k-label" for="kSlider">步数 k</label>
+            <input class="range k-range" type="range" id="kSlider" min="0" max="26" step="1" value="0" aria-label="当前迭代步数">
+            <output class="k-out" id="kOutput">0</output>
+          </div>
+          <div class="k-meta">
+            <span class="dock-k" id="dockK">k = 00 <span>/ 26</span></span>
+            <span class="k-max" id="kMaxLabel">最长 26 步</span>
+            <button class="speed-chip" id="speedBtn" type="button" title="切换播放速度" aria-label="切换播放速度"><span id="speedLabel">×1</span></button>
+          </div>
+        </section>
+
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="num">04</span>
+            <h3>迭代过程</h3>
+            <span class="status-pill is-paused" id="runStatus">已暂停</span>
+          </div>
+          <div class="proc-stats">
+            <div class="stat stat-k">
+              <span class="stat-label">迭代次数 k</span>
+              <span class="stat-value big" id="statK">0</span>
+            </div>
+            <div class="stat stat-f">
+              <span class="stat-label">函数值 f(x<sub>k</sub>)</span>
+              <span class="stat-value big" id="mF">3.985</span>
+            </div>
+            <div class="stat stat-coord">
+              <span class="stat-label">当前坐标 x<sub>k</sub></span>
+              <span class="stat-value mono" id="mX">(2.60, 1.10)</span>
+            </div>
+          </div>
+          <div class="proc-sub">
+            <span class="mini-stat"><span class="mini-label">梯度长度 ‖∇f(x<sub>k</sub>)‖</span><span class="mini-val" id="mG">2.823</span></span>
+            <span class="mini-stat"><span class="mini-label">本步位移 α‖∇f‖</span><span class="mini-val" id="mStep">1.807</span></span>
+          </div>
+          <div class="chart-head">
+            <h4>函数值变化</h4>
+            <span>横轴为迭代次数</span>
+          </div>
+          <svg id="fChart" class="f-chart" viewBox="0 0 320 64" role="img" aria-label="函数值随迭代次数下降的折线图"></svg>
+        </section>
+
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="num">05</span>
+            <h3>几何直觉</h3>
+            <span class="sec-note">打开看原理</span>
+          </div>
+          <div class="toggle-grid">
+            <label class="toggle" for="tglTangent">
+              <input type="checkbox" id="tglTangent" checked>
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">切平面</span>
+            </label>
+            <label class="toggle" for="tglArrow">
+              <input type="checkbox" id="tglArrow" checked>
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">梯度箭头</span>
+            </label>
+            <label class="toggle" for="tglProjection">
+              <input type="checkbox" id="tglProjection" checked>
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">地面投影</span>
+            </label>
+            <label class="toggle" for="tglRotate">
+              <input type="checkbox" id="tglRotate">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">自动旋转</span>
+            </label>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="formula-bar">
+    <div class="fb-math">
+      <span class="fb-grad" id="funcGrad">∇f(x, y) = (x, y)</span>
+      <span class="fb-rule">(x, y) ← (x, y) − α ∇f(x, y)</span>
+    </div>
+    <div class="fb-note" id="footerNote">沿负梯度方向更新坐标，观察函数值如何变化。最低点为 (0, 0, 0)。</div>
+  </footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script>
+  window.setTimeout(function(){
+    if(!window.__gdReady){
+      var fb=document.getElementById('fallback');
+      if(fb) fb.hidden=false;
+    }
+  },7000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+
+/* ===== 基础常量与工具 ===== */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const BOX = { w: 7.4, d: 6.3, h: 3.3, base: 0.15 };
+const UP = new THREE.Vector3(0, 1, 0);
+const SPEEDS = [1, 2, 4];
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function fmtTick(v) {
+  if (Math.abs(v) < 1e-9) return '0';
+  return String(Math.round(v * 100) / 100).replace('-', '−');
+}
+function fmtXY(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (Math.abs(v) < 1e-9) return '0.00';
+  if (Math.abs(v) >= 1000) return v.toExponential(1).replace('-', '−');
+  return v.toFixed(2).replace('-', '−');
+}
+function fmtNum(v, d = 3) {
+  if (!Number.isFinite(v)) return '—';
+  if (Math.abs(v) < 0.5 * Math.pow(10, -d)) return (0).toFixed(d);
+  if (Math.abs(v) >= 10000) return v.toExponential(1).replace('-', '−');
+  return v.toFixed(d).replace('-', '−');
+}
+function pad2(n) { return String(Math.max(0, n)).padStart(2, '0'); }
+
+/* ===== 三座“山” ===== */
+const PRESETS = {
+  bowl: {
+    id: 'bowl', idx: '01', name: '圆碗', tag: '凸二次 · 良态', meta: 'L = 1 · μ = 1 · κ = 1',
+    formulaMain: 'f(x, y) = ½ (x² + y²)', smallFormula: false,
+    formulaGrad: '∇f(x, y) = (x, y)',
+    domain: { x: [-3.4, 3.4], y: [-3.4, 3.4] },
+    xTicks: [-3, -1.5, 0, 1.5, 3], yTicks: [-3, -1.5, 0, 1.5, 3], zTicks: [0, 4, 8, 12], zMax: 12,
+    gridStep: 1,
+    f: (x, y) => 0.5 * (x * x + y * y),
+    gx: (x, y) => x, gy: (x, y) => y,
+    start: [2.6, 1.1], min: [0, 0], maxSteps: 26,
+    alphaCrit: 2, alphaCritText: '2/L', tick1: '1/L', tick2: '2/L 临界',
+    defaultRatio: 0.32,
+    quick: [{ label: '稳一点', ratio: 0.32 }, { label: '1/L 步长', ratio: 0.50 }, { label: '越过 2/L', ratio: 1.10 }],
+    tol: 0.005, stepMs: 620
+  },
+  valley: {
+    id: 'valley', idx: '02', name: '狭长山谷', tag: '凸二次 · 病态', meta: 'L = 6 · μ = 0.6 · κ = 10',
+    formulaMain: 'f(x, y) = 0.3x² + 3y²', smallFormula: false,
+    formulaGrad: '∇f(x, y) = (0.6x, 6y)',
+    domain: { x: [-3.4, 3.4], y: [-2.6, 2.6] },
+    xTicks: [-3, -1.5, 0, 1.5, 3], yTicks: [-2, -1, 0, 1, 2], zTicks: [0, 6, 12, 18, 24], zMax: 24,
+    gridStep: 1,
+    f: (x, y) => 0.3 * x * x + 3 * y * y,
+    gx: (x, y) => 0.6 * x, gy: (x, y) => 6 * y,
+    start: [3.0, 1.9], min: [0, 0], maxSteps: 42,
+    alphaCrit: 2 / 6, alphaCritText: '2/L', tick1: '1/L', tick2: '2/L 临界',
+    defaultRatio: 0.72,
+    quick: [{ label: '保守', ratio: 0.38 }, { label: '推荐', ratio: 0.72 }, { label: '越过临界', ratio: 1.16 }],
+    tol: 0.005, stepMs: 380
+  },
+  banana: {
+    id: 'banana', idx: '03', name: '香蕉谷', tag: '非凸 · 经典测试函数', meta: 'Rosenbrock 变体 · 仅作对比',
+    formulaMain: 'f(x, y) = 0.3[(1 − x)² + 4(y − x²)²]', smallFormula: true,
+    formulaGrad: '∇f = (0.3[−2(1−x) − 16x(y−x²)], 2.4(y−x²))',
+    domain: { x: [-1.6, 1.6], y: [-0.3, 2.0] },
+    xTicks: [-1.5, -1, -0.5, 0, 0.5, 1, 1.5], yTicks: [0, 0.5, 1, 1.5, 2], zTicks: [0, 2.5, 5, 7.5, 10], zMax: 10,
+    gridStep: 0.5,
+    f: (x, y) => 0.3 * ((1 - x) * (1 - x) + 4 * (y - x * x) * (y - x * x)),
+    gx: (x, y) => 0.3 * (-2 * (1 - x) - 16 * x * (y - x * x)),
+    gy: (x, y) => 2.4 * (y - x * x),
+    start: [-1.0, 1.5], min: [1, 1], maxSteps: 82,
+    alphaCrit: 0.28, alphaCritText: '参考上限', tick1: '参考步长', tick2: '经验上限',
+    defaultRatio: 0.68,
+    quick: [{ label: '保守', ratio: 0.40 }, { label: '推荐', ratio: 0.68 }, { label: '越界试试', ratio: 1.17 }],
+    tol: 0.04, stepMs: 215
+  }
+};
+
+/* ===== 颜色映射 ===== */
+const COLOR_STOPS = [
+  { t: 0.00, c: new THREE.Color('#e9fbff') },
+  { t: 0.22, c: new THREE.Color('#c6f2fa') },
+  { t: 0.44, c: new THREE.Color('#97e4f2') },
+  { t: 0.64, c: new THREE.Color('#5fd1e6') },
+  { t: 0.82, c: new THREE.Color('#2eb5d2') },
+  { t: 1.00, c: new THREE.Color('#0d86a8') }
+];
+function colorAt(t) {
+  t = clamp(t, 0, 1);
+  for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
+    const a = COLOR_STOPS[i], b = COLOR_STOPS[i + 1];
+    if (t <= b.t) return new THREE.Color().copy(a.c).lerp(b.c, (t - a.t) / (b.t - a.t));
+  }
+  return COLOR_STOPS[COLOR_STOPS.length - 1].c.clone();
+}
+
+/* ===== 全局状态 ===== */
+const state = {
+  presetId: 'bowl',
+  preset: PRESETS.bowl,
+  start: PRESETS.bowl.start.slice(),
+  ratio: PRESETS.bowl.defaultRatio,
+  alpha: 0,
+  traj: null,
+  k: 0,
+  playing: false,
+  playDelay: 0,
+  speedIdx: 0,
+  view: '3d',
+  showTangent: true,
+  showArrow: true,
+  showProjection: true,
+  autoRotate: false,
+  tickDefs: [],
+  viewTween: null
+};
+const size = { w: 1, h: 1 };
+let stepAccum = 0;
+
+function toScene(p, x, y, f, out = new THREE.Vector3()) {
+  const u = (x - p.domain.x[0]) / (p.domain.x[1] - p.domain.x[0]);
+  const v = (y - p.domain.y[0]) / (p.domain.y[1] - p.domain.y[0]);
+  return out.set(
+    (u - 0.5) * BOX.w,
+    BOX.base + (Math.max(f, 0) / p.zMax) * BOX.h,
+    (v - 0.5) * BOX.d
+  );
+}
+
+/* ===== 三维场景初始化 ===== */
+const stageEl = $('stage');
+const canvasWrap = $('canvasWrap');
+const tickLabels = $('tickLabels');
+const worldLabels = $('worldLabels');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+canvasWrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 140);
+camera.position.set(8.9, 9.7, 10.1);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.075;
+controls.enablePan = false;
+controls.minDistance = 8;
+controls.maxDistance = 25;
+controls.minPolarAngle = 0.06;
+controls.maxPolarAngle = Math.PI / 2 - 0.03;
+controls.rotateSpeed = 0.55;
+controls.zoomSpeed = 0.72;
+controls.autoRotateSpeed = 0.85;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(renderer), 0.04);
+scene.environment = envRT.texture;
+pmrem.dispose();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe3f7, 1.05));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+keyLight.position.set(6, 12, 8);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xbcd9ff, 0.75);
+fillLight.position.set(-8, 6, -6);
+scene.add(fillLight);
+
+const terrainRoot = new THREE.Group();
+const pathGroup = new THREE.Group();
+const markerGroup = new THREE.Group();
+const tangentGroup = new THREE.Group();
+const arrowGroup = new THREE.Group();
+scene.add(terrainRoot, pathGroup, markerGroup, tangentGroup, arrowGroup);
+
+/* ===== 当前点光晕与标记 ===== */
+const haloCanvas = document.createElement('canvas');
+haloCanvas.width = 256; haloCanvas.height = 256;
+const hctx = haloCanvas.getContext('2d');
+const hg = hctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+hg.addColorStop(0, 'rgba(255,214,170,1)');
+hg.addColorStop(0.22, 'rgba(255,140,70,.72)');
+hg.addColorStop(0.55, 'rgba(255,110,45,.20)');
+hg.addColorStop(1, 'rgba(255,90,31,0)');
+hctx.fillStyle = hg;
+hctx.fillRect(0, 0, 256, 256);
+const haloTex = new THREE.CanvasTexture(haloCanvas);
+haloTex.colorSpace = THREE.SRGBColorSpace;
+const haloMat = new THREE.SpriteMaterial({
+  map: haloTex, color: 0xff8a55, transparent: true, opacity: 0.9,
+  depthTest: false, depthWrite: false, toneMapped: false
+});
+const markerHalo = new THREE.Sprite(haloMat);
+markerHalo.renderOrder = 25;
+markerHalo.scale.set(1.35, 1.35, 1);
+const markerOuter = new THREE.Mesh(
+  new THREE.SphereGeometry(0.16, 24, 20),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
+);
+markerOuter.renderOrder = 26;
+const markerCore = new THREE.Mesh(
+  new THREE.SphereGeometry(0.105, 24, 20),
+  new THREE.MeshBasicMaterial({ color: 0xff5a1f, toneMapped: false })
+);
+markerCore.renderOrder = 27;
+markerGroup.add(markerHalo, markerOuter, markerCore);
+
+/* ===== 最低点标记 ===== */
+const minCanvas = document.createElement('canvas');
+minCanvas.width = 128; minCanvas.height = 128;
+const mctx = minCanvas.getContext('2d');
+mctx.beginPath(); mctx.arc(64, 64, 52, 0, Math.PI * 2);
+mctx.fillStyle = '#ffffff'; mctx.fill();
+mctx.lineWidth = 10; mctx.strokeStyle = '#0f766e'; mctx.stroke();
+mctx.beginPath(); mctx.arc(64, 64, 15, 0, Math.PI * 2);
+mctx.fillStyle = '#0f766e'; mctx.fill();
+const minTex = new THREE.CanvasTexture(minCanvas);
+minTex.colorSpace = THREE.SRGBColorSpace;
+const minMarker = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: minTex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false
+}));
+minMarker.scale.set(0.52, 0.52, 1);
+minMarker.renderOrder = 18;
+scene.add(minMarker);
+
+/* ===== 切平面 ===== */
+const tanGeo = new THREE.BufferGeometry();
+tanGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+tanGeo.setIndex([0, 2, 1, 0, 3, 2]);
+const tanMat = new THREE.MeshBasicMaterial({
+  color: 0x2563eb, transparent: true, opacity: 0.13, side: THREE.DoubleSide,
+  depthTest: false, depthWrite: false, toneMapped: false
+});
+const tangentMesh = new THREE.Mesh(tanGeo, tanMat);
+tangentMesh.renderOrder = 12;
+tangentMesh.frustumCulled = false;
+const tanBorderGeo = new THREE.BufferGeometry();
+tanBorderGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+const tanBorderMat = new THREE.LineBasicMaterial({
+  color: 0x2563eb, transparent: true, opacity: 0.62,
+  depthTest: false, depthWrite: false, toneMapped: false
+});
+const tangentBorder = new THREE.LineLoop(tanBorderGeo, tanBorderMat);
+tangentBorder.renderOrder = 13;
+tangentBorder.frustumCulled = false;
+tangentGroup.add(tangentMesh, tangentBorder);
+
+/* ===== 梯度箭头 ===== */
+const arrowShaftGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
+const arrowHeadGeo = new THREE.ConeGeometry(1, 1, 18);
+arrowHeadGeo.translate(0, 0.5, 0);
+function makeArrow(color, opacity) {
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, depthTest: false, depthWrite: false, toneMapped: false
+  });
+  const group = new THREE.Group();
+  const shaft = new THREE.Mesh(arrowShaftGeo, mat);
+  const head = new THREE.Mesh(arrowHeadGeo, mat);
+  shaft.renderOrder = 31; head.renderOrder = 31;
+  group.add(shaft, head);
+  group.userData = { shaft, head };
+  return group;
+}
+const negArrow = makeArrow(0x16a34a, 1.0);
+const posArrow = makeArrow(0xea580c, 0.96);
+arrowGroup.add(negArrow, posArrow);
+
+function placeArrow(arrow, origin, dir, totalLen) {
+  const { shaft, head } = arrow.userData;
+  const headLen = 0.25, shaftRadius = 0.024, headRadius = 0.086;
+  const shaftLen = Math.max(0.01, totalLen - headLen);
+  const q = new THREE.Quaternion().setFromUnitVectors(UP, dir);
+  shaft.position.copy(origin).addScaledVector(dir, shaftLen * 0.5);
+  shaft.quaternion.copy(q);
+  shaft.scale.set(shaftRadius, shaftLen, shaftRadius);
+  head.position.copy(origin).addScaledVector(dir, shaftLen);
+  head.quaternion.copy(q);
+  head.scale.set(headRadius, headLen, headRadius);
+}
+
+/* ===== 轨迹线与投影 ===== */
+const lineMats = [];
+function makeLineMat(color, width, opacity) {
+  const mat = new LineMaterial({ color, linewidth: width, transparent: true, opacity, depthWrite: false });
+  mat.resolution.set(size.w, size.h);
+  mat.toneMapped = false;
+  lineMats.push(mat);
+  return mat;
+}
+const trajMat = makeLineMat(0xff5a1f, 3.4, 1.0);
+const trajLine = new Line2(new LineGeometry(), trajMat);
+trajLine.frustumCulled = false;
+trajLine.renderOrder = 7;
+const floorTrajMat = makeLineMat(0x2563eb, 2.0, 0.68);
+const floorLine = new Line2(new LineGeometry(), floorTrajMat);
+floorLine.frustumCulled = false;
+floorLine.renderOrder = 5;
+
+const dotGeo = new THREE.SphereGeometry(0.055, 14, 12);
+const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+const dotsGroup = new THREE.Group();
+const dropGeo = new THREE.BufferGeometry();
+const dropMat = new THREE.LineDashedMaterial({
+  color: 0x4a86e8, transparent: true, opacity: 0.6, dashSize: 0.13, gapSize: 0.09,
+  depthWrite: false, toneMapped: false
+});
+const dropLine = new THREE.Line(dropGeo, dropMat);
+dropLine.frustumCulled = false;
+dropLine.renderOrder = 6;
+const floorDot = new THREE.Mesh(
+  new THREE.CircleGeometry(0.085, 24),
+  new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+);
+floorDot.rotation.x = -Math.PI / 2;
+floorDot.renderOrder = 6;
+const floorDotHalo = new THREE.Mesh(
+  new THREE.RingGeometry(0.12, 0.2, 32),
+  new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+);
+floorDotHalo.rotation.x = -Math.PI / 2;
+floorDotHalo.renderOrder = 5;
+const floorDotGroup = new THREE.Group();
+floorDotGroup.add(floorDot, floorDotHalo);
+
+/* ===== 世界空间标签 ===== */
+function makeWorldLabel(cls, html) {
+  const el = document.createElement('div');
+  el.className = 'world-label ' + cls;
+  el.innerHTML = html;
+  el.style.display = 'none';
+  worldLabels.appendChild(el);
+  return el;
+}
+const labelXk = makeWorldLabel('label-xk', 'k = 00');
+const labelNeg = makeWorldLabel('label-arrow neg', '−∇f');
+const labelPos = makeWorldLabel('label-arrow pos', '+∇f');
+
+const dyn = {
+  cur: new THREE.Vector3(),
+  floor: new THREE.Vector3(),
+  tipNeg: new THREE.Vector3(),
+  tipPos: new THREE.Vector3(),
+  arrowsOn: false,
+  gradVisible: true,
+  pulse: 0
+};
+
+/* ===== 供动画使用的小对象池 ===== */
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _v3 = new THREE.Vector3();
+const _proj = new THREE.Vector3();
+const _labelV = new THREE.Vector3();
+const _scr = { x: 0, y: 0, visible: false };
+
+/* ===== 地形构建 ===== */
+function disposeGroupDeep(root) {
+  root.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((m) => m.dispose());
+    }
+  });
+}
+
+function addLabelSpan(text, cls) {
+  const el = document.createElement('span');
+  el.className = cls;
+  el.textContent = text;
+  tickLabels.appendChild(el);
+  return el;
+}
+
+function buildSurfaceMesh(p) {
+  const N = 96, rows = N + 1, count = rows * rows;
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const [x0, x1] = p.domain.x, [y0, y1] = p.domain.y;
+  let q = 0;
+  for (let j = 0; j <= N; j++) {
+    const v = j / N, y = lerp(y0, y1, v), sz = (v - 0.5) * BOX.d;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, x = lerp(x0, x1, u);
+      const t = clamp(p.f(x, y) / p.zMax, 0, 1);
+      pos[q * 3] = (u - 0.5) * BOX.w;
+      pos[q * 3 + 1] = BOX.base + t * BOX.h;
+      pos[q * 3 + 2] = sz;
+      const c = colorAt(t);
+      col[q * 3] = c.r; col[q * 3 + 1] = c.g; col[q * 3 + 2] = c.b;
+      q++;
+    }
+  }
+  const idx = new Uint32Array(N * N * 6);
+  let t = 0;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const a = j * rows + i, b = a + 1, c = a + rows, d = c + 1;
+      idx[t++] = a; idx[t++] = c; idx[t++] = b;
+      idx[t++] = b; idx[t++] = c; idx[t++] = d;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.58, metalness: 0.02,
+    clearcoat: 0.14, clearcoatRoughness: 0.5,
+    envMapIntensity: 0.35, side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 1;
+  return mesh;
+}
+
+function buildSurfaceWire(surface) {
+  const N = 96, rows = N + 1, STEP = 3;
+  const pos = surface.geometry.attributes.position.array;
+  const pts = [];
+  for (let j = 0; j <= N; j += STEP) {
+    for (let i = 0; i < N; i++) {
+      const a = (j * rows + i) * 3, b = (j * rows + i + 1) * 3;
+      pts.push(pos[a], pos[a + 1] + 0.012, pos[a + 2], pos[b], pos[b + 1] + 0.012, pos[b + 2]);
+    }
+  }
+  for (let i = 0; i <= N; i += STEP) {
+    for (let j = 0; j < N; j++) {
+      const a = (j * rows + i) * 3, b = ((j + 1) * rows + i) * 3;
+      pts.push(pos[a], pos[a + 1] + 0.012, pos[a + 2], pos[b], pos[b + 1] + 0.012, pos[b + 2]);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const mat = new THREE.LineBasicMaterial({ color: 0x1b7f9e, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false });
+  const wire = new THREE.LineSegments(geo, mat);
+  wire.renderOrder = 2;
+  return wire;
+}
+
+function buildContourLines(p) {
+  const LEVEL_COUNT = 11, N = 56, rows = N + 1;
+  const levels = [];
+  for (let l = 1; l <= LEVEL_COUNT; l++) levels.push(p.zMax * l / (LEVEL_COUNT + 1));
+  const vals = new Float32Array(rows * rows);
+  const [x0, x1] = p.domain.x, [y0, y1] = p.domain.y;
+  for (let j = 0; j <= N; j++) {
+    const y = lerp(y0, y1, j / N);
+    for (let i = 0; i <= N; i++) {
+      vals[j * rows + i] = p.f(lerp(x0, x1, i / N), y);
+    }
+  }
+  const segsByLevel = levels.map(() => []);
+  for (let j = 0; j < N; j++) {
+    const v0 = j / N, v1 = (j + 1) / N;
+    for (let i = 0; i < N; i++) {
+      const u0 = i / N, u1 = (i + 1) / N;
+      const v00 = vals[j * rows + i], v10 = vals[j * rows + i + 1];
+      const v11 = vals[(j + 1) * rows + i + 1], v01 = vals[(j + 1) * rows + i];
+      const lo = Math.min(v00, v10, v11, v01), hi = Math.max(v00, v10, v11, v01);
+      for (let li = 0; li < levels.length; li++) {
+        const L = levels[li];
+        if (L <= lo || L >= hi) continue;
+        const pts = [];
+        if ((v00 - L) * (v10 - L) < 0) pts.push([u0 + (u1 - u0) * (L - v00) / (v10 - v00), v0]);
+        if ((v10 - L) * (v11 - L) < 0) pts.push([u1, v0 + (v1 - v0) * (L - v10) / (v11 - v10)]);
+        if ((v01 - L) * (v11 - L) < 0) pts.push([u0 + (u1 - u0) * (L - v01) / (v11 - v01), v1]);
+        if ((v00 - L) * (v01 - L) < 0) pts.push([u0, v0 + (v1 - v0) * (L - v00) / (v01 - v00)]);
+        if (pts.length === 2) {
+          segsByLevel[li].push(pts[0], pts[1]);
+        } else if (pts.length === 4) {
+          segsByLevel[li].push(pts[0], pts[1], pts[2], pts[3]);
+        }
+      }
+    }
+  }
+  const surfPos = [], floorPos = [], floorCol = [];
+  const white = new THREE.Color('#ffffff');
+  for (let li = 0; li < levels.length; li++) {
+    const segs = segsByLevel[li];
+    if (!segs.length) continue;
+    const L = levels[li];
+    const sy = BOX.base + (L / p.zMax) * BOX.h + 0.03;
+    const c = new THREE.Color('#a8c9f2').lerp(new THREE.Color('#2f6fe0'), L / p.zMax);
+    for (let s = 0; s < segs.length; s++) {
+      const u = segs[s][0], v = segs[s][1];
+      const sx = (u - 0.5) * BOX.w, sz = (v - 0.5) * BOX.d;
+      surfPos.push(sx, sy, sz);
+      floorPos.push(sx, 0.022, sz);
+      floorCol.push(c.r, c.g, c.b);
+    }
+  }
+  const result = { surface: null, floor: null, norm: levels.map((L, li) => ({ L, segs: segsByLevel[li] })) };
+  if (surfPos.length) {
+    const g1 = new THREE.BufferGeometry();
+    g1.setAttribute('position', new THREE.Float32BufferAttribute(surfPos, 3));
+    const m1 = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.48, depthWrite: false, toneMapped: false });
+    result.surface = new THREE.LineSegments(g1, m1);
+    result.surface.renderOrder = 3;
+  }
+  if (floorPos.length) {
+    const g2 = new THREE.BufferGeometry();
+    g2.setAttribute('position', new THREE.Float32BufferAttribute(floorPos, 3));
+    g2.setAttribute('color', new THREE.Float32BufferAttribute(floorCol, 3));
+    const m2 = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false });
+    result.floor = new THREE.LineSegments(g2, m2);
+    result.floor.renderOrder = 3;
+  }
+  return result;
+}
+
+function buildTerrain() {
+  const p = state.preset;
+  disposeGroupDeep(terrainRoot);
+  terrainRoot.clear();
+  tickLabels.innerHTML = '';
+  state.tickDefs = [];
+
+  const g = new THREE.Group();
+  terrainRoot.add(g);
+
+  // 地面
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(BOX.w + 1.7, BOX.d + 1.7),
+    new THREE.MeshBasicMaterial({ color: 0xeef6ff, toneMapped: false })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.012;
+  g.add(floor);
+
+  // 地面网格
+  const gridPos = [];
+  const step = p.gridStep;
+  const [x0, x1] = p.domain.x, [y0, y1] = p.domain.y;
+  const gxStart = Math.ceil(x0 / step - 1e-6) * step;
+  const gyStart = Math.ceil(y0 / step - 1e-6) * step;
+  for (let xv = gxStart; xv <= x1 + 1e-6; xv += step) {
+    const u = (xv - x0) / (x1 - x0), sx = (u - 0.5) * BOX.w;
+    gridPos.push(sx, 0.006, -BOX.d / 2, sx, 0.006, BOX.d / 2);
+  }
+  for (let yv = gyStart; yv <= y1 + 1e-6; yv += step) {
+    const v = (yv - y0) / (y1 - y0), sz = (v - 0.5) * BOX.d;
+    gridPos.push(-BOX.w / 2, 0.006, sz, BOX.w / 2, 0.006, sz);
+  }
+  const gridGeo = new THREE.BufferGeometry();
+  gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPos, 3));
+  const grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0x9fc2e8, transparent: true, opacity: 0.42, depthWrite: false }));
+  g.add(grid);
+
+  // 地面外框
+  const framePts = [
+    [-BOX.w / 2, 0.012, -BOX.d / 2], [BOX.w / 2, 0.012, -BOX.d / 2],
+    [BOX.w / 2, 0.012, BOX.d / 2], [-BOX.w / 2, 0.012, BOX.d / 2]
+  ].map((a) => new THREE.Vector3(...a));
+  const frame = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(framePts),
+    new THREE.LineBasicMaterial({ color: 0xa9c8ea, transparent: true, opacity: 0.6, depthWrite: false })
+  );
+  g.add(frame);
+
+  // 坐标轴（近端三条棱）
+  const axisPos = [];
+  const addSeg = (a, b) => axisPos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+  const cx = BOX.w / 2 + 0.08, cz = BOX.d / 2 + 0.08;
+  const axisMat = new THREE.MeshBasicMaterial({ color: 0x6f93bb, transparent: true, opacity: 0.95, toneMapped: false });
+  // x 轴
+  addSeg([-BOX.w / 2 - 0.22, 0.045, cz], [BOX.w / 2 + 0.4, 0.045, cz]);
+  // y 轴
+  addSeg([cx, 0.045, -BOX.d / 2 - 0.22], [cx, 0.045, BOX.d / 2 + 0.4]);
+  // f 轴
+  addSeg([cx, 0.0, cz], [cx, BOX.base + BOX.h + 0.36, cz]);
+  // 刻度短线
+  p.xTicks.forEach((tv) => {
+    const u = (tv - x0) / (x1 - x0), sx = (u - 0.5) * BOX.w;
+    addSeg([sx, 0.045, cz - 0.02], [sx, 0.045, cz + 0.13]);
+  });
+  p.yTicks.forEach((tv) => {
+    const v = (tv - y0) / (y1 - y0), sz = (v - 0.5) * BOX.d;
+    addSeg([cx - 0.02, 0.045, sz], [cx + 0.13, 0.045, sz]);
+  });
+  p.zTicks.forEach((tv) => {
+    const sy = BOX.base + (tv / p.zMax) * BOX.h;
+    addSeg([cx, sy, cz - 0.02], [cx + 0.13, sy, cz + 0.02]);
+  });
+  const axisGeo = new THREE.BufferGeometry();
+  axisGeo.setAttribute('position', new THREE.Float32BufferAttribute(axisPos, 3));
+  g.add(new THREE.LineSegments(axisGeo, new THREE.LineBasicMaterial({ color: 0x7d9ec4, transparent: true, opacity: 0.9, toneMapped: false })));
+  // 轴端小锥
+  const addCone = (x, y, z, axis) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 16), axisMat);
+    cone.position.set(x, y, z);
+    if (axis === 'x') cone.rotation.z = -Math.PI / 2;
+    else if (axis === 'z') cone.rotation.x = Math.PI / 2;
+    g.add(cone);
+  };
+  addCone(BOX.w / 2 + 0.49, 0.045, cz, 'x');
+  addCone(cx, 0.045, BOX.d / 2 + 0.49, 'y');
+  addCone(cx, BOX.base + BOX.h + 0.46, cz, 'f');
+
+  // 曲面
+  const surface = buildSurfaceMesh(p);
+  g.add(surface);
+  g.add(buildSurfaceWire(surface));
+
+  // 曲面边界线
+  const bpts = [];
+  const N = 120;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, x = lerp(x0, x1, u), y = y0;
+    const f = p.f(x, y);
+    bpts.push((u - 0.5) * BOX.w, BOX.base + (f / p.zMax) * BOX.h + 0.035, -BOX.d / 2);
+  }
+  for (let i = 1; i <= N; i++) {
+    const v = i / N, x = x1, y = lerp(y0, y1, v), f = p.f(x, y);
+    bpts.push(BOX.w / 2, BOX.base + (f / p.zMax) * BOX.h + 0.035, (v - 0.5) * BOX.d);
+  }
+  for (let i = 1; i <= N; i++) {
+    const u = 1 - i / N, x = lerp(x0, x1, u), y = y1, f = p.f(x, y);
+    bpts.push((u - 0.5) * BOX.w, BOX.base + (f / p.zMax) * BOX.h + 0.035, BOX.d / 2);
+  }
+  for (let i = 1; i < N; i++) {
+    const v = 1 - i / N, x = x0, y = lerp(y0, y1, v), f = p.f(x, y);
+    bpts.push(-BOX.w / 2, BOX.base + (f / p.zMax) * BOX.h + 0.035, (v - 0.5) * BOX.d);
+  }
+  const boundaryGeo = new THREE.BufferGeometry();
+  boundaryGeo.setAttribute('position', new THREE.Float32BufferAttribute(bpts, 3));
+  const boundary = new THREE.LineLoop(boundaryGeo, new THREE.LineBasicMaterial({ color: 0x0e7f9c, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
+  boundary.renderOrder = 4;
+  g.add(boundary);
+
+  // 等高线
+  const contours = buildContourLines(p);
+  state.miniContours = contours.norm || [];
+  if (contours.surface) g.add(contours.surface);
+  const projectionGroup = new THREE.Group();
+  if (contours.floor) projectionGroup.add(contours.floor);
+  g.add(projectionGroup);
+
+  terrainRoot.userData = { surface, projectionGroup };
+
+  // 标签
+  const addTick = (text, worldPos, cls = 'tick-label') => {
+    const el = addLabelSpan(text, cls);
+    state.tickDefs.push({ el, pos: worldPos });
+  };
+  p.xTicks.forEach((tv) => {
+    const u = (tv - x0) / (x1 - x0);
+    addTick(fmtTick(tv), new THREE.Vector3((u - 0.5) * BOX.w, 0.04, BOX.d / 2 + 0.26));
+  });
+  p.yTicks.forEach((tv) => {
+    const v = (tv - y0) / (y1 - y0);
+    addTick(fmtTick(tv), new THREE.Vector3(BOX.w / 2 + 0.26, 0.04, (v - 0.5) * BOX.d));
+  });
+  p.zTicks.forEach((tv) => {
+    const sy = BOX.base + (tv / p.zMax) * BOX.h;
+    addTick(fmtTick(tv), new THREE.Vector3(BOX.w / 2 + 0.27, sy, BOX.d / 2 + 0.08));
+  });
+  addTick('x', new THREE.Vector3(BOX.w / 2 + 0.72, 0.07, cz), 'axis-title');
+  addTick('y', new THREE.Vector3(cx, 0.07, BOX.d / 2 + 0.72), 'axis-title');
+  addTick('z = f(x, y)', new THREE.Vector3(cx, BOX.base + BOX.h + 0.78, cz), 'axis-title z-title');
+
+  // 最低点标记位置
+  const minP = toScene(p, p.min[0], p.min[1], p.f(p.min[0], p.min[1]));
+  minMarker.position.set(minP.x, minP.y + 0.1, minP.z);
+
+  applyToggleVisibility();
+}
+
+function applyToggleVisibility() {
+  const tu = terrainRoot.userData || {};
+  if (tu.projectionGroup) tu.projectionGroup.visible = state.showProjection;
+  tangentGroup.visible = state.showTangent;
+  arrowGroup.visible = state.showArrow && dyn.gradVisible;
+  if (state.traj) {
+    floorLine.visible = state.showProjection && state.k > 0;
+    dropLine.visible = state.showProjection;
+    floorDotGroup.visible = state.showProjection;
+  }
+}
+
+/* ===== 轨迹计算 ===== */
+function computeTrajectory(p, sx, sy, alpha) {
+  const pts = [];
+  const mk = (x, y) => ({ x, y, f: p.f(x, y), gx: p.gx(x, y), gy: p.gy(x, y) });
+  pts.push(mk(sx, sy));
+  const spanX = p.domain.x[1] - p.domain.x[0], spanY = p.domain.y[1] - p.domain.y[0];
+  const minX = p.domain.x[0] - spanX * 0.62, maxX = p.domain.x[1] + spanX * 0.62;
+  const minY = p.domain.y[0] - spanY * 0.62, maxY = p.domain.y[1] + spanY * 0.62;
+  let diverged = false;
+  for (let i = 1; i <= p.maxSteps; i++) {
+    const prev = pts[pts.length - 1];
+    const nx = prev.x - alpha * prev.gx;
+    const ny = prev.y - alpha * prev.gy;
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) { diverged = true; break; }
+    const nf = p.f(nx, ny);
+    if (!Number.isFinite(nf) || nf > p.zMax * 14 || nx < minX || nx > maxX || ny < minY || ny > maxY) {
+      diverged = true; break;
+    }
+    pts.push({ x: nx, y: ny, f: nf, gx: p.gx(nx, ny), gy: p.gy(nx, ny) });
+  }
+  let convIdx = -1;
+  for (let i = 0; i < pts.length; i++) {
+    if (Math.hypot(pts[i].gx, pts[i].gy) < p.tol) { convIdx = i; break; }
+  }
+  const maxK = pts.length - 1;
+  const converged = !diverged && convIdx >= 0;
+  const stopK = diverged ? maxK : (convIdx >= 0 ? convIdx : maxK);
+  return { pts, maxK, stopK, diverged, converged };
+}
+
+function recomputeTrajectory() {
+  state.alpha = state.ratio * state.preset.alphaCrit;
+  state.traj = computeTrajectory(state.preset, state.start[0], state.start[1], state.alpha);
+  state.k = clamp(state.k, 0, state.traj.maxK);
+}
+
+/* ===== 轨迹重建 ===== */
+function rebuildTrajectory() {
+  const p = state.preset, pts = state.traj.pts, k = clamp(state.k, 0, state.traj.maxK);
+  pathGroup.clear();
+  dotsGroup.clear();
+
+  const surfPositions = [];
+  const floorPositions = [];
+  if (k > 0) {
+    for (let i = 0; i < k; i++) {
+      const a = pts[i], b = pts[i + 1], SUB = 6;
+      for (let s = (i === 0 ? 0 : 1); s <= SUB; s++) {
+        const t = s / SUB;
+        const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t);
+        const v = toScene(p, x, y, p.f(x, y));
+        surfPositions.push(v.x, v.y + 0.03, v.z);
+      }
+    }
+    for (let i = 0; i <= k; i++) {
+      const v = toScene(p, pts[i].x, pts[i].y, 0);
+      floorPositions.push(v.x, 0.045, v.z);
+    }
+  }
+
+  const surfGeo = new LineGeometry();
+  if (surfPositions.length >= 6) surfGeo.setPositions(surfPositions);
+  trajLine.geometry.dispose();
+  trajLine.geometry = surfGeo;
+  trajLine.visible = surfPositions.length >= 6;
+
+  const floorGeo = new LineGeometry();
+  if (floorPositions.length >= 6) floorGeo.setPositions(floorPositions);
+  floorLine.geometry.dispose();
+  floorLine.geometry = floorGeo;
+  floorLine.visible = state.showProjection && floorPositions.length >= 6;
+
+  for (let i = 1; i < k; i++) {
+    const v = toScene(p, pts[i].x, pts[i].y, pts[i].f);
+    const dot = new THREE.Mesh(dotGeo, dotMat);
+    dot.position.set(v.x, v.y + 0.038, v.z);
+    dot.scale.setScalar(i === k - 1 ? 0.95 : 0.78);
+    dotsGroup.add(dot);
+  }
+
+  const cur = pts[k];
+  const curPos = toScene(p, cur.x, cur.y, cur.f);
+  curPos.y += 0.06;
+  dropGeo.setFromPoints([curPos, new THREE.Vector3(curPos.x, 0.05, curPos.z)]);
+  dropLine.computeLineDistances();
+  floorDotGroup.position.set(curPos.x, 0.05, curPos.z);
+  dropLine.visible = state.showProjection;
+  floorDotGroup.visible = state.showProjection;
+
+  pathGroup.add(floorLine, dotsGroup, dropLine, floorDotGroup, trajLine);
+}
+
+/* ===== 动态元素（当前点、切平面、箭头） ===== */
+function updateDynamic() {
+  const p = state.preset, k = clamp(state.k, 0, state.traj.maxK), pt = state.traj.pts[k];
+  const pos = toScene(p, pt.x, pt.y, pt.f);
+  pos.y += 0.055;
+  dyn.cur.copy(pos);
+  dyn.floor.set(pos.x, 0.05, pos.z);
+  markerGroup.position.copy(pos);
+  markerGroup.visible = true;
+
+  const SX = BOX.w / (p.domain.x[1] - p.domain.x[0]);
+  const SZ = BOX.d / (p.domain.y[1] - p.domain.y[0]);
+  const HZ = BOX.h / p.zMax;
+
+  // 切平面
+  const tx = _v1.set(SX, pt.gx * HZ, 0).normalize();
+  const ty = _v2.set(0, pt.gy * HZ, SZ).normalize();
+  const hs = 1.12;
+  const tanPos = tanGeo.attributes.position.array;
+  const signs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+  for (let i = 0; i < 4; i++) {
+    const s0 = signs[i][0], s1 = signs[i][1];
+    tanPos[i * 3] = pos.x + s0 * hs * tx.x + s1 * hs * ty.x;
+    tanPos[i * 3 + 1] = pos.y + s0 * hs * tx.y + s1 * hs * ty.y + 0.016;
+    tanPos[i * 3 + 2] = pos.z + s0 * hs * tx.z + s1 * hs * ty.z;
+  }
+  tanGeo.attributes.position.needsUpdate = true;
+  tanGeo.computeBoundingSphere();
+  const bpos = tanBorderGeo.attributes.position.array;
+  for (let i = 0; i < 12; i++) bpos[i] = tanPos[i];
+  tanBorderGeo.attributes.position.needsUpdate = true;
+  tanBorderGeo.computeBoundingSphere();
+
+  // 梯度箭头
+  const gn = Math.hypot(pt.gx, pt.gy);
+  dyn.gradVisible = gn > Math.max(0.02, p.zMax * 0.0012);
+  dyn.arrowsOn = state.showArrow && dyn.gradVisible;
+  if (dyn.gradVisible) {
+    const dirNeg = _v1.set(-pt.gx * SX, -(pt.gx * pt.gx + pt.gy * pt.gy) * HZ, -pt.gy * SZ).normalize();
+    const dirPos = _v2.copy(dirNeg).negate();
+    const origin = _v3.copy(pos);
+    const lenNeg = 1.56, lenPos = 0.94;
+    placeArrow(negArrow, origin, dirNeg, lenNeg);
+    placeArrow(posArrow, origin, dirPos, lenPos);
+    dyn.tipNeg.copy(origin).addScaledVector(dirNeg, lenNeg);
+    dyn.tipPos.copy(origin).addScaledVector(dirPos, lenPos);
+  }
+  applyToggleVisibility();
+  tangentGroup.visible = state.showTangent;
+  arrowGroup.visible = dyn.arrowsOn;
+  markerGroup.visible = true;
+}
+
+/* ===== 样式与 UI ===== */
+function getAlphaStatus() {
+  const p = state.preset, r = state.ratio, tr = state.traj;
+  if (tr.diverged && state.k >= tr.maxK) {
+    return { badge: '已发散', cls: 'danger', note: '点已经飞出山谷：α 太大，每一步都跨过谷底，而且越摆越远。把步长拉回临界线左侧再试。' };
+  }
+  if (r > 1 + 1e-6) {
+    return {
+      badge: '越过临界', cls: 'danger',
+      note: p.id === 'banana'
+        ? '已越过经验上限：点会在谷壁之间剧烈弹跳，几步后就会飞出山谷。'
+        : '已越过 2/L 稳定边界：每一步都把谷底跨过头，振幅会越来越大，最终发散。'
+    };
+  }
+  if (p.id === 'bowl' && Math.abs(r - 0.5) < 0.006) {
+    return { badge: '一步到位', cls: 'ok', note: '对圆碗，取 α = 1/L = 1：一步直接落到谷底。' };
+  }
+  if (r >= 0.84) {
+    return {
+      badge: '临界边缘', cls: 'warn',
+      note: p.id === 'banana'
+        ? '贴着经验上限：可能在谷壁之间来回震荡，稍微调小一点更稳。'
+        : '接近 2/L：会在谷底两侧来回横跳，振幅缩小得很慢。'
+    };
+  }
+  if (r >= 0.48) {
+    return {
+      badge: p.id === 'banana' ? '推荐步长' : '甜点区', cls: 'ok',
+      note: p.id === 'banana'
+        ? '沿着弯曲山谷稳步下降，兼顾速度与稳定。'
+        : '靠近 1/L：步长够大、下降快，又不会把谷底跨得太远。'
+    };
+  }
+  return { badge: '安全区', cls: 'ok', note: '步长偏小但绝对安全：稳步下降，到谷底需要更多步。' };
+}
+
+function updateToast() {
+  const el = $('stageToast'), txt = $('toastText');
+  const tr = state.traj, k = state.k;
+  let show = false, cls = 'info', text = '';
+  if (tr.diverged && k === tr.maxK) {
+    show = true; cls = 'danger'; text = '已发散 · 步长越过了稳定边界';
+  } else if (tr.converged && k === tr.stopK) {
+    show = true;
+    if (tr.stopK === 0) {
+      cls = 'info'; text = '起点已经在谷底 · 点击曲面换个起点';
+    } else if (tr.stopK === 1) {
+      cls = 'success'; text = '一步到位 · 直接落到谷底';
+    } else {
+      cls = 'success'; text = `已到达极小点附近 · 迭代 ${tr.stopK} 步`;
+    }
+  } else if (!tr.diverged && !tr.converged && k === tr.maxK) {
+    show = true; cls = 'info'; text = '已走完最长步数 · 试试加大步长';
+  }
+  el.className = 'stage-toast' + (show ? ' show ' + cls : '');
+  if (show) txt.textContent = text;
+}
+
+function updateRunStatus() {
+  const rs = $('runStatus');
+  if (!rs) return;
+  const tr = state.traj;
+  let rtxt = '已暂停', rcls = 'is-paused';
+  if (state.playing) { rtxt = '迭代中'; rcls = 'is-running'; }
+  else if (tr.diverged && state.k >= tr.maxK) { rtxt = '已发散'; rcls = 'is-danger'; }
+  else if (tr.converged && state.k >= tr.stopK) { rtxt = '已收敛'; rcls = 'is-done'; }
+  rs.textContent = rtxt;
+  rs.className = 'status-pill ' + rcls;
+}
+
+function updateTransport() {
+  const playing = state.playing;
+  $('iconPlay').style.display = playing ? 'none' : '';
+  $('iconPause').style.display = playing ? '' : 'none';
+  const pl = $('playLabel');
+  if (pl) pl.textContent = playing ? '暂停' : '继续迭代';
+  $('playBtn').setAttribute('aria-label', playing ? '暂停' : '继续迭代');
+  $('playBtn').title = playing ? '暂停' : '继续迭代（自动播放）';
+  $('dockK').innerHTML = `k = ${pad2(state.k)} <span>/ ${pad2(state.traj.maxK)}</span>`;
+  $('prevBtn').disabled = state.k <= 0;
+  $('nextBtn').disabled = state.k >= state.traj.maxK;
+  $('speedLabel').textContent = '×' + SPEEDS[state.speedIdx];
+  updateRunStatus();
+}
+
+function updateUI() {
+  const p = state.preset, tr = state.traj, alpha = state.alpha;
+
+  document.querySelectorAll('.preset').forEach((b) => {
+    const on = b.dataset.preset === state.presetId;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  $('funcIdx').textContent = p.idx;
+  $('funcTag').textContent = p.tag;
+  $('funcMeta').textContent = p.meta;
+  $('funcMain').textContent = p.formulaMain;
+  $('funcMain').classList.toggle('small', !!p.smallFormula);
+  $('funcGrad').textContent = p.formulaGrad;
+
+  if (document.activeElement !== $('alphaValue')) $('alphaValue').value = alpha.toFixed(3);
+  $('alphaRatio').textContent = state.ratio.toFixed(2);
+  $('alphaRatio2').textContent = state.ratio.toFixed(2);
+  $('alphaCritText').textContent = p.alphaCritText;
+  $('alphaCritNum').textContent = p.alphaCrit.toFixed(3);
+  $('alphaSlider').value = state.ratio.toFixed(2);
+  $('alphaSlider').style.setProperty('--p', ((state.ratio / 1.3) * 100).toFixed(1) + '%');
+  $('alphaMin').textContent = (0.05 * p.alphaCrit).toFixed(3);
+  $('alphaMax').textContent = (1.3 * p.alphaCrit).toFixed(3);
+  $('mark1').textContent = p.tick1;
+  $('mark2').textContent = p.tick2;
+
+  const sx = $('startX'), sy = $('startY');
+  const sx0 = p.domain.x[0], sx1 = p.domain.x[1], sy0 = p.domain.y[0], sy1 = p.domain.y[1];
+  sx.min = String(sx0); sx.max = String(sx1); sx.value = String(clamp(state.start[0], sx0, sx1));
+  sy.min = String(sy0); sy.max = String(sy1); sy.value = String(clamp(state.start[1], sy0, sy1));
+  sx.style.setProperty('--p', (((clamp(state.start[0], sx0, sx1) - sx0) / (sx1 - sx0)) * 100).toFixed(1) + '%');
+  sy.style.setProperty('--p', (((clamp(state.start[1], sy0, sy1) - sy0) / (sy1 - sy0)) * 100).toFixed(1) + '%');
+  $('startXOut').textContent = fmtXY(state.start[0]);
+  $('startYOut').textContent = fmtXY(state.start[1]);
+
+  const st = getAlphaStatus();
+  const badge = $('alphaBadge');
+  badge.textContent = st.badge;
+  badge.className = 'alpha-badge ' + st.cls;
+  $('alphaNote').textContent = st.note;
+
+  document.querySelectorAll('#quickChips .chip').forEach((ch) => {
+    ch.classList.toggle('is-active', Math.abs(parseFloat(ch.dataset.ratio) - state.ratio) < 0.006);
+  });
+
+  const ks = $('kSlider');
+  ks.max = String(tr.maxK);
+  ks.value = String(state.k);
+  ks.style.setProperty('--p', (tr.maxK > 0 ? (state.k / tr.maxK) * 100 : 0).toFixed(1) + '%');
+  $('kOutput').textContent = String(state.k);
+  $('kMaxLabel').textContent = tr.diverged ? `${tr.maxK} 步后发散` : `最长 ${tr.maxK} 步`;
+
+  const cur = tr.pts[Math.min(state.k, tr.maxK)];
+  const gn = Math.hypot(cur.gx, cur.gy);
+  $('mX').textContent = `(${fmtXY(cur.x)}, ${fmtXY(cur.y)})`;
+  $('mF').textContent = fmtNum(cur.f, 3);
+  $('mG').textContent = fmtNum(gn, 3);
+  $('mStep').textContent = fmtNum(alpha * gn, 3);
+  const statKEl = $('statK');
+  if (statKEl) statKEl.textContent = String(state.k);
+  labelXk.textContent = 'k = ' + pad2(state.k);
+
+  updateRunStatus();
+  const fn = $('footerNote');
+  if (fn) {
+    const [mnx, mny] = p.min || [0, 0];
+    fn.textContent = p.id === 'banana'
+      ? `沿负梯度方向更新坐标，观察函数值如何变化。全局最低点为 (${mnx}, ${mny}, 0)。`
+      : `沿负梯度方向更新坐标，观察函数值如何变化。最低点为 (${mnx}, ${mny}, 0)。`;
+  }
+
+  let a = Math.min(state.k, tr.pts.length - 1), b = Math.min(a + 1, tr.pts.length - 1);
+  if (a === b) a = Math.max(0, b - 1);
+  const from = tr.pts[a], to = tr.pts[b];
+  $('eqLabel').textContent = state.k < tr.pts.length - 1 ? `k = ${state.k} → ${state.k + 1}` : `最后一步 · k = ${a} → ${b}`;
+  $('eqBody').innerHTML =
+    `<span class="eq-vec">(${fmtXY(from.x)}, ${fmtXY(from.y)})</span> ` +
+    `<span class="eq-op">−</span> <span class="eq-alpha">${alpha.toFixed(3)}</span> <span class="eq-op">×</span> ` +
+    `<span class="eq-grad">(${fmtXY(from.gx)}, ${fmtXY(from.gy)})</span><br>` +
+    `<span class="eq-op">=</span> <span class="eq-result">(${fmtXY(to.x)}, ${fmtXY(to.y)})</span>`;
+
+  $('tglTangent').checked = state.showTangent;
+  $('tglArrow').checked = state.showArrow;
+  $('tglProjection').checked = state.showProjection;
+  $('tglRotate').checked = state.autoRotate;
+
+  updateChart(tr, state.k, p);
+  updateMiniMap();
+  updateToast();
+  updateTransport();
+}
+
+function updateChart(tr, k, p) {
+  const svg = $('fChart');
+  if (!svg) return;
+  const pts = tr.pts, n = pts.length;
+  if (!n) { svg.innerHTML = ''; return; }
+  const maxK = Math.max(tr.maxK, 1);
+  let fmax = 0;
+  for (let i = 0; i < n; i++) fmax = Math.max(fmax, pts[i].f);
+  if (!(fmax > 0)) fmax = 1;
+  const X0 = 10, X1 = 310, Y0 = 6, Y1 = 46;
+  const cx = (i) => X0 + (clamp(i, 0, maxK) / maxK) * (X1 - X0);
+  const cy = (f) => Y1 - (clamp(f, 0, fmax) / fmax) * (Y1 - Y0);
+  let allPath = '', curPath = '', areaPath = '';
+  for (let i = 0; i < n; i++) {
+    const px = cx(i).toFixed(1), py = cy(pts[i].f).toFixed(1);
+    allPath += `${i ? 'L' : 'M'}${px} ${py}`;
+    if (i <= k) curPath += `${i ? 'L' : 'M'}${px} ${py}`;
+  }
+  const kk = Math.min(k, n - 1);
+  if (kk >= 0) {
+    areaPath = `M${cx(0).toFixed(1)} ${Y1}`;
+    for (let i = 0; i <= kk; i++) areaPath += `L${cx(i).toFixed(1)} ${cy(pts[i].f).toFixed(1)}`;
+    areaPath += `L${cx(kk).toFixed(1)} ${Y1}Z`;
+  }
+  const dotX = cx(kk), dotY = cy(pts[kk].f);
+  const grid = [0, 0.5, 1].map((t) => {
+    const y = (Y1 - t * (Y1 - Y0)).toFixed(1);
+    return `<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="${t === 0 ? '#c9dbee' : '#e8f0fa'}" stroke-width="1"/>`;
+  }).join('');
+  svg.innerHTML =
+    `<defs><linearGradient id="fcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".20"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>` +
+    grid +
+    `<path d="${allPath}" fill="none" stroke="#c7d9f0" stroke-width="1.4" stroke-dasharray="3 4" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${areaPath}" fill="url(#fcFill)"/>` +
+    (k > 0 ? `<path d="${curPath}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : '') +
+    `<line x1="${dotX.toFixed(1)}" y1="${dotY.toFixed(1)}" x2="${dotX.toFixed(1)}" y2="${Y1}" stroke="#ff5a1f" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>` +
+    `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.2" fill="#ff5a1f" stroke="#fff" stroke-width="2"/>` +
+    `<text x="${X0}" y="60" font-size="9" font-family="JetBrains Mono, Consolas, monospace" fill="#8aa0bc">0</text>` +
+    `<text x="${X1}" y="60" text-anchor="end" font-size="9" font-family="JetBrains Mono, Consolas, monospace" fill="#8aa0bc">${tr.maxK}</text>`;
+}
+
+function updateMiniMap() {
+  const mm = $('miniMap'), svg = $('miniSvg');
+  if (!svg || !state.traj) return;
+  mm.classList.toggle('is-hidden', !state.showProjection || state.view === 'top');
+  const p = state.preset, pts = state.traj.pts, k = clamp(state.k, 0, state.traj.maxK);
+  const X0 = 9, Y0 = 8, W = 144, H = 106;
+  const [x0, x1] = p.domain.x, [y0, y1] = p.domain.y;
+  const mx = (u) => X0 + u * W;
+  const my = (v) => Y0 + (1 - v) * H;
+  let html = `<defs><clipPath id="mmClip"><rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="7"/></clipPath></defs>` +
+    `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="7" fill="rgba(238,247,255,.92)" stroke="#cfe1f3" stroke-width="1"/>`;
+  if (x0 < 0 && x1 > 0) {
+    const u = (0 - x0) / (x1 - x0);
+    html += `<line x1="${mx(u).toFixed(1)}" y1="${Y0}" x2="${mx(u).toFixed(1)}" y2="${Y0 + H}" stroke="#c3d7ec" stroke-width="1" stroke-dasharray="2 3"/>`;
+  }
+  if (y0 < 0 && y1 > 0) {
+    const v = (0 - y0) / (y1 - y0);
+    html += `<line x1="${X0}" y1="${my(v).toFixed(1)}" x2="${X0 + W}" y2="${my(v).toFixed(1)}" stroke="#c3d7ec" stroke-width="1" stroke-dasharray="2 3"/>`;
+  }
+  const contours = state.miniContours || [];
+  for (let ci = 0; ci < contours.length; ci++) {
+    const c = contours[ci];
+    if (!c.segs.length) continue;
+    let d = '';
+    for (let i = 0; i < c.segs.length; i += 2) {
+      const a = c.segs[i], b = c.segs[i + 1];
+      d += `M${mx(a[0]).toFixed(1)} ${my(a[1]).toFixed(1)}L${mx(b[0]).toFixed(1)} ${my(b[1]).toFixed(1)}`;
+    }
+    const col = '#' + new THREE.Color('#a8c9f2').lerp(new THREE.Color('#2f6fe0'), c.L / p.zMax).getHexString();
+    html += `<path d="${d}" fill="none" stroke="${col}" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"/>`;
+  }
+  const toUV = (x, y) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)];
+  if (k > 0) {
+    let poly = '';
+    for (let i = 0; i <= k; i++) {
+      const uv = toUV(pts[i].x, pts[i].y);
+      poly += `${i ? 'L' : 'M'}${mx(uv[0]).toFixed(1)} ${my(uv[1]).toFixed(1)}`;
+    }
+    html += `<path d="${poly}" fill="none" stroke="#ff5a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#mmClip)"/>`;
+  }
+  const uv0 = toUV(pts[0].x, pts[0].y);
+  html += `<circle cx="${mx(clamp(uv0[0], 0, 1)).toFixed(1)}" cy="${my(clamp(uv0[1], 0, 1)).toFixed(1)}" r="2.1" fill="rgba(70,105,145,.55)"/>`;
+  const uvk = toUV(pts[k].x, pts[k].y);
+  const cxp = mx(clamp(uvk[0], 0, 1)), cyp = my(clamp(uvk[1], 0, 1));
+  html += `<circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="6.2" fill="rgba(255,120,60,.2)"/>` +
+          `<circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="3.2" fill="#ff5a1f" stroke="#ffffff" stroke-width="1.8"/>`;
+  svg.innerHTML = html;
+}
+
+function renderQuickChips() {
+  const p = state.preset;
+  $('quickChips').innerHTML = p.quick
+    .map((q) => `<button class="chip" type="button" data-ratio="${q.ratio}">${q.label}</button>`)
+    .join('');
+}
+
+/* ===== 视角与相机 ===== */
+const VIEWS = {
+  '3d': { theta: 0.72, phi: 0.93, radius: 17.2, target: new THREE.Vector3(0, 1.35, 0) },
+  'top': { theta: 0.0, phi: 0.075, radius: 16.8, target: new THREE.Vector3(0, 0.95, 0) },
+  'side': { theta: 0.0, phi: 1.42, radius: 16.2, target: new THREE.Vector3(0, 1.5, 0) }
+};
+
+function updateViewButtons() {
+  document.querySelectorAll('.view-btn').forEach((b) => {
+    const on = b.dataset.view === state.view;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function finishViewTween() {
+  const tw = state.viewTween;
+  if (!tw) return;
+  camera.position.copy(tw.toPos);
+  controls.target.copy(tw.toTarget);
+  camera.lookAt(controls.target);
+  state.viewTween = null;
+  controls.update();
+}
+
+function setView(name, animate) {
+  const v = VIEWS[name];
+  if (!v) return;
+  state.view = name;
+  state.autoRotate = false;
+  controls.autoRotate = false;
+  const rot = $('tglRotate');
+  if (rot) rot.checked = false;
+  updateViewButtons();
+  if (state.traj) updateMiniMap();
+  const toPos = new THREE.Vector3().setFromSphericalCoords(v.radius, v.phi, v.theta).add(v.target);
+  if (!animate || motionQuery.matches) {
+    camera.position.copy(toPos);
+    controls.target.copy(v.target);
+    camera.lookAt(controls.target);
+    state.viewTween = null;
+    controls.update();
+    return;
+  }
+  state.viewTween = {
+    fromPos: camera.position.clone(),
+    fromTarget: controls.target.clone(),
+    toPos,
+    toTarget: v.target.clone(),
+    elapsed: 0,
+    dur: 0.85
+  };
+}
+
+function easeInOutCubic(x) {
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+/* ===== 标签投影 ===== */
+function projectToScreen(v, out) {
+  _proj.copy(v).project(camera);
+  out.visible = _proj.z > -1 && _proj.z < 1 && Math.abs(_proj.x) <= 1.08 && Math.abs(_proj.y) <= 1.08;
+  out.x = (_proj.x * 0.5 + 0.5) * size.w;
+  out.y = (-_proj.y * 0.5 + 0.5) * size.h;
+  return out;
+}
+
+function placeLabel(el, worldPos, visible, dx = 0, dy = 0) {
+  if (!visible) {
+    if (el.style.display !== 'none') el.style.display = 'none';
+    return;
+  }
+  projectToScreen(worldPos, _scr);
+  if (!_scr.visible) {
+    if (el.style.display !== 'none') el.style.display = 'none';
+    return;
+  }
+  if (el.style.display === 'none') el.style.display = '';
+  el.style.transform = `translate3d(${(_scr.x + dx).toFixed(1)}px, ${(_scr.y + dy).toFixed(1)}px, 0) translate(-50%, -50%)`;
+}
+
+const _scrBase = { x: 0, y: 0, visible: false };
+const _scrTip = { x: 0, y: 0, visible: false };
+
+function placeArrowLabel(el, basePos, tipPos, visible) {
+  if (!visible) {
+    if (el.style.display !== 'none') el.style.display = 'none';
+    return;
+  }
+  const sb = projectToScreen(basePos, _scrBase);
+  const st = projectToScreen(tipPos, _scrTip);
+  if (!sb.visible || !st.visible) {
+    if (el.style.display !== 'none') el.style.display = 'none';
+    return;
+  }
+  let vx = st.x - sb.x, vy = st.y - sb.y;
+  const len = Math.hypot(vx, vy);
+  if (len < 0.001) { vx = 0; vy = -1; } else { vx /= len; vy /= len; }
+  const px = st.x + vx * 14, py = st.y + vy * 14;
+  if (el.style.display === 'none') el.style.display = '';
+  el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;
+}
+
+function updateLabels() {
+  for (let i = 0; i < state.tickDefs.length; i++) {
+    const d = state.tickDefs[i];
+    placeLabel(d.el, d.pos, true);
+  }
+  if (state.traj) {
+    placeLabel(labelXk, dyn.cur, true, 0, -23);
+    const showArrows = state.showArrow && dyn.arrowsOn;
+    placeArrowLabel(labelNeg, dyn.cur, dyn.tipNeg, showArrows);
+    placeArrowLabel(labelPos, dyn.cur, dyn.tipPos, showArrows);
+  }
+}
+
+/* ===== 播放控制 ===== */
+function startPlayback(delay = 0.06) {
+  state.playing = true;
+  state.playDelay = delay;
+  stepAccum = 0;
+  updateTransport();
+}
+function pausePlayback() {
+  state.playing = false;
+  state.playDelay = 0;
+  updateTransport();
+}
+function stepOnce() {
+  const tr = state.traj;
+  if (!state.playing || state.k >= tr.stopK) {
+    state.playing = false;
+    updateTransport();
+    return;
+  }
+  state.k += 1;
+  dyn.pulse = 1;
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+  if (state.k >= tr.stopK) {
+    state.playing = false;
+    updateTransport();
+  }
+}
+function togglePlay() {
+  if (state.playing) { pausePlayback(); return; }
+  if (state.k >= state.traj.stopK) {
+    state.k = 0;
+    state.playing = false;
+    state.playDelay = 0;
+    stepAccum = 0;
+    rebuildTrajectory();
+    updateDynamic();
+    updateUI();
+  }
+  startPlayback(0.03);
+}
+function prevStep() {
+  state.playing = false; state.playDelay = 0;
+  if (state.k > 0) {
+    state.k -= 1;
+    dyn.pulse = 0.6;
+    rebuildTrajectory();
+    updateDynamic();
+    updateUI();
+  } else updateTransport();
+}
+function nextStep() {
+  state.playing = false; state.playDelay = 0;
+  if (state.k < state.traj.maxK) {
+    state.k += 1;
+    dyn.pulse = 1;
+    rebuildTrajectory();
+    updateDynamic();
+    updateUI();
+  } else updateTransport();
+}
+function rewind() {
+  state.playing = false; state.playDelay = 0; stepAccum = 0; state.k = 0;
+  dyn.pulse = 0.6;
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+}
+
+/* ===== 操作：换地形 / 调步长 / 选起点 ===== */
+function selectPreset(id) {
+  const p = PRESETS[id];
+  if (!p) return;
+  state.presetId = id;
+  state.preset = p;
+  state.start = p.start.slice();
+  state.ratio = p.defaultRatio;
+  state.k = 0;
+  state.playing = false;
+  state.playDelay = 0;
+  stepAccum = 0;
+  dyn.pulse = 1;
+  dyn.arrowsOn = false;
+  recomputeTrajectory();
+  buildTerrain();
+  renderQuickChips();
+  setView('3d', true);
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+}
+
+function setRatio(ratio, autoplay) {
+  state.ratio = clamp(ratio, 0.05, 1.3);
+  state.k = 0;
+  state.playing = false;
+  state.playDelay = 0;
+  stepAccum = 0;
+  dyn.pulse = 0.75;
+  recomputeTrajectory();
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+}
+
+function resetAll() {
+  state.presetId = 'bowl';
+  state.preset = PRESETS.bowl;
+  state.start = PRESETS.bowl.start.slice();
+  state.ratio = PRESETS.bowl.defaultRatio;
+  state.showTangent = true;
+  state.showArrow = true;
+  state.showProjection = true;
+  state.autoRotate = false;
+  controls.autoRotate = false;
+  state.k = 0;
+  state.playing = false;
+  state.playDelay = 0;
+  state.speedIdx = 0;
+  stepAccum = 0;
+  dyn.pulse = 1;
+  dyn.arrowsOn = false;
+  recomputeTrajectory();
+  buildTerrain();
+  renderQuickChips();
+  setView('3d', true);
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+}
+
+function setStartFromPoint(x, y, autoplay) {
+  const p = state.preset;
+  state.start = [
+    clamp(Math.round(x * 20) / 20, p.domain.x[0], p.domain.x[1]),
+    clamp(Math.round(y * 20) / 20, p.domain.y[0], p.domain.y[1])
+  ];
+  state.k = 0;
+  state.playing = false;
+  state.playDelay = 0;
+  stepAccum = 0;
+  dyn.pulse = 1;
+  recomputeTrajectory();
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+}
+
+function setStartFromClick(x, y) {
+  setStartFromPoint(x, y, false);
+}
+
+/* ===== 画布点击选起点 ===== */
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let pointerDownInfo = null;
+
+function haveCanvasPoint(e) {
+  if (!terrainRoot.userData.surface) return false;
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObject(terrainRoot.userData.surface, false);
+  if (!hits.length) return false;
+  const pt = hits[0].point;
+  const u = clamp(pt.x / BOX.w + 0.5, 0.015, 0.985);
+  const v = clamp(pt.z / BOX.d + 0.5, 0.015, 0.985);
+  const p = state.preset;
+  const x = lerp(p.domain.x[0], p.domain.x[1], u);
+  const y = lerp(p.domain.y[0], p.domain.y[1], v);
+  setStartFromClick(x, y);
+  return true;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button && e.button !== 0) return;
+  pointerDownInfo = { x: e.clientX, y: e.clientY, t: performance.now() };
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerDownInfo) return;
+  const d = Math.hypot(e.clientX - pointerDownInfo.x, e.clientY - pointerDownInfo.y);
+  const dt = performance.now() - pointerDownInfo.t;
+  pointerDownInfo = null;
+  if (d <= 5 && dt < 520) haveCanvasPoint(e);
+});
+renderer.domElement.addEventListener('pointercancel', () => { pointerDownInfo = null; });
+renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+controls.addEventListener('start', () => {
+  if (state.viewTween) finishViewTween();
+});
+
+/* ===== 事件绑定 ===== */
+document.querySelectorAll('.preset').forEach((btn) => {
+  btn.addEventListener('click', () => selectPreset(btn.dataset.preset));
+});
+document.querySelectorAll('.view-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setView(btn.dataset.view, true));
+});
+const restoreBtn = $('restoreView');
+if (restoreBtn) restoreBtn.addEventListener('click', () => setView('3d', true));
+
+$('quickChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  setRatio(parseFloat(chip.dataset.ratio), true);
+});
+$('alphaSlider').addEventListener('input', (e) => {
+  setRatio(parseFloat(e.target.value), false);
+});
+$('alphaValue').addEventListener('change', (e) => {
+  const v = parseFloat(e.target.value);
+  if (!Number.isFinite(v)) { e.target.value = state.alpha.toFixed(3); return; }
+  const p = state.preset;
+  const a = clamp(v, 0.05 * p.alphaCrit, 1.3 * p.alphaCrit);
+  e.target.blur();
+  setRatio(a / p.alphaCrit, true);
+});
+$('alphaValue').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
+$('startX').addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v)) setStartFromPoint(v, state.start[1], false);
+});
+$('startX').addEventListener('change', (e) => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v)) setStartFromPoint(v, state.start[1], true);
+});
+$('startY').addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v)) setStartFromPoint(state.start[0], v, false);
+});
+$('startY').addEventListener('change', (e) => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v)) setStartFromPoint(state.start[0], v, true);
+});
+$('kSlider').addEventListener('input', (e) => {
+  state.playing = false;
+  state.playDelay = 0;
+  stepAccum = 0;
+  state.k = clamp(parseInt(e.target.value, 10) || 0, 0, state.traj.maxK);
+  dyn.pulse = 0.5;
+  rebuildTrajectory();
+  updateDynamic();
+  updateUI();
+});
+$('tglTangent').addEventListener('change', (e) => {
+  state.showTangent = e.target.checked;
+  applyToggleVisibility();
+});
+$('tglArrow').addEventListener('change', (e) => {
+  state.showArrow = e.target.checked;
+  applyToggleVisibility();
+});
+$('tglProjection').addEventListener('change', (e) => {
+  state.showProjection = e.target.checked;
+  applyToggleVisibility();
+  updateMiniMap();
+});
+$('tglRotate').addEventListener('change', (e) => {
+  state.autoRotate = e.target.checked;
+  controls.autoRotate = state.autoRotate;
+  if (state.autoRotate && state.viewTween) finishViewTween();
+});
+$('resetBtn').addEventListener('click', rewind);
+$('prevBtn').addEventListener('click', prevStep);
+$('nextBtn').addEventListener('click', nextStep);
+$('playBtn').addEventListener('click', togglePlay);
+$('speedBtn').addEventListener('click', () => {
+  state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
+  updateTransport();
+});
+$('resetAll').addEventListener('click', resetAll);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    if (e.target && e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
+    togglePlay();
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    nextStep();
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    prevStep();
+  }
+});
+
+/* ===== 尺寸自适应 ===== */
+function onResize() {
+  const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
+  if (w < 2 || h < 2) return;
+  size.w = w; size.h = h;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  for (let i = 0; i < lineMats.length; i++) lineMats[i].resolution.set(w, h);
+}
+const resizeObserver = new ResizeObserver(onResize);
+resizeObserver.observe(canvasWrap);
+window.addEventListener('resize', onResize);
+onResize();
+
+/* ===== 启动 ===== */
+recomputeTrajectory();
+buildTerrain();
+renderQuickChips();
+setView('3d', false);
+rebuildTrajectory();
+updateDynamic();
+updateUI();
+dyn.pulse = 1;
+renderer.render(scene, camera);
+state.playing = false;
+state.playDelay = 0;
+updateTransport();
+
+window.__gdReady = true;
+const initFallback = $('fallback');
+if (initFallback) initFallback.hidden = true;
+window.__getGDState = () => ({
+  preset: state.presetId, k: state.k, ratio: state.ratio, alpha: state.alpha,
+  maxK: state.traj.maxK, stopK: state.traj.stopK, converged: state.traj.converged,
+  diverged: state.traj.diverged, playing: state.playing, start: state.start.slice(),
+  view: state.view
+});
+window.__gdDebug = { scene, camera, controls, terrainRoot, state };
+window.__gdProject = (x, y, z) => {
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  return [+(v.x).toFixed(3), +(v.y).toFixed(3), +(v.z).toFixed(3)];
+};
+window.__gdPick = (nx, ny) => {
+  raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
+  return raycaster.intersectObjects(terrainRoot.children[0].children, false)
+    .filter((h) => h.object.isMesh && h.object.renderOrder === 1).slice(0, 3).map((h) => ({
+      d: +h.distance.toFixed(2), p: h.point.toArray().map((v) => +v.toFixed(2))
+    }));
+};
+
+/* ===== 主循环 ===== */
+let lastNow = 0;
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (!lastNow) lastNow = now;
+  let dt = (now - lastNow) / 1000;
+  lastNow = now;
+  if (dt > 0.08) dt = 0.08;
+
+  if (state.viewTween) {
+    const tw = state.viewTween;
+    tw.elapsed += dt;
+    const e = easeInOutCubic(clamp(tw.elapsed / tw.dur, 0, 1));
+    camera.position.lerpVectors(tw.fromPos, tw.toPos, e);
+    controls.target.lerpVectors(tw.fromTarget, tw.toTarget, e);
+    camera.lookAt(controls.target);
+    if (e >= 1) {
+      state.viewTween = null;
+      controls.update();
+    }
+  } else {
+    controls.update();
+  }
+
+  if (state.playing) {
+    if (state.playDelay > 0) {
+      state.playDelay -= dt;
+    } else {
+      stepAccum += dt * 1000 * SPEEDS[state.speedIdx];
+      const interval = state.preset.stepMs;
+      let guard = 0;
+      while (stepAccum >= interval && guard < 2 && state.playing) {
+        stepAccum -= interval;
+        stepOnce();
+        guard++;
+      }
+      if (!state.playing) stepAccum = 0;
+    }
+  } else {
+    stepAccum = 0;
+  }
+
+  dyn.pulse = Math.max(0, dyn.pulse - dt * 3.4);
+  const t = now / 1000;
+  const easePulse = dyn.pulse * dyn.pulse;
+  markerCore.scale.setScalar(1 + 0.38 * easePulse + 0.045 * Math.sin(t * 3.1));
+  markerHalo.scale.setScalar(1.12 + 0.11 * Math.sin(t * 2.5) + 0.95 * easePulse);
+  haloMat.opacity = 0.82 + 0.09 * Math.sin(t * 2.5) + 0.1 * easePulse;
+
+  updateLabels();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

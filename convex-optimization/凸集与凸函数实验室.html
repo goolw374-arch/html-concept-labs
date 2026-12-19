@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>凸集与凸函数 · 几何实验室</title>
+<meta name="theme-color" content="#f3f7fc">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">
+<style>
+:root{
+  --serif:"Noto Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Text","Segoe UI Symbol","Times New Roman",Georgia,serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ink:#0f2742; --ink-2:#2b4668; --muted:#6b84a1; --soft:#93a9c2;
+  --line:#e3ecf6; --blue:#2563eb; --blue-deep:#1d4ed8; --blue-soft:#eff5ff;
+  --orange:#ff5a1f; --teal:#0f8aa3; --green:#0f8a5f; --red:#d64545; --purple:#7c3aed;
+  --bg:#f3f7fc; --card:#ffffff;
+  --shadow-card:0 26px 60px -42px rgba(30,64,120,.42), 0 2px 0 rgba(255,255,255,.8) inset;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);
+  font-family:var(--sans);background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 8% -8%, #e7f1fd 0%, rgba(231,241,253,0) 62%),
+    radial-gradient(900px 480px at 96% 0%, #edf4ff 0%, rgba(237,244,255,0) 58%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+
+/* ===== 页面骨架 ===== */
+.app{width:100%;max-width:1920px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:0 30px 10px;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:11px 4px 8px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{
+  width:46px;height:46px;flex:0 0 auto;border-radius:13px;
+  background:linear-gradient(150deg,#3178f2 0%,#1d55d6 100%);color:#fff;display:grid;place-items:center;
+  box-shadow:0 12px 24px -12px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-kicker{font-size:12px;line-height:1.3;letter-spacing:.14em;color:#647d9c;font-weight:600;white-space:nowrap}
+.brand-kicker .k-sep{margin:0 5px;color:#a7bcd6}
+.brand-title{margin:0;font-size:33px;font-weight:800;line-height:1.08;letter-spacing:.012em;color:#0d2544;white-space:nowrap}
+.header-formula{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0;text-align:right}
+.formula-main{font-family:var(--math);font-style:italic;font-weight:600;font-size:27px;line-height:1.14;color:#0f2742;white-space:nowrap}
+.header-formula-sub{font-size:11.5px;font-weight:500;color:#7b93b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.tabs{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 4px 8px}
+.tab-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;cursor:pointer;
+  border:1px solid #dce8f6;background:rgba(255,255,255,.72);color:#3f6088;
+  font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:.01em;
+  transition:background .18s,color .18s,border-color .18s,box-shadow .18s;
+}
+.tab-btn .t-num{font-family:var(--mono);font-size:10px;font-weight:700;opacity:.72}
+.tab-btn:hover{background:#fff;border-color:#b9d2f2;color:var(--blue-deep)}
+.tab-btn.is-active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 18px -10px rgba(37,99,235,.75)}
+.tab-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.card{
+  flex:1 1 auto;min-height:0;position:relative;
+  height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:600px;
+  border-radius:26px;border:1px solid #dfe9f5;background:var(--card);
+  box-shadow:var(--shadow-card);overflow:hidden;
+}
+.lab-view{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 386px;gap:0}
+
+/* ===== 舞台 ===== */
+.stage{
+  position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(720px 520px at 50% 44%, #ffffff 0%, rgba(255,255,255,0) 72%),
+    linear-gradient(160deg,#f6faff 0%,#eef6fe 56%,#e9f3fd 100%);
+}
+.stage::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(#c9def3 .7px, transparent .7px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,.5), transparent 74%);
+  mask-image:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,.5), transparent 74%);
+  opacity:.5;
+}
+.stage canvas{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;touch-action:none;outline:none}
+
+.stage-legend{
+  position:absolute;top:18px;left:18px;z-index:4;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;
+  padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid #e1ecf9;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:11.5px;font-weight:500;color:#2a4567;white-space:nowrap;
+  box-shadow:0 8px 20px -16px rgba(30,64,120,.35);max-width:calc(100% - 36px);
+}
+.lg-item{display:inline-flex;align-items:center;gap:5px}
+.lg-dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.lg-dot.a{background:var(--blue)} .lg-dot.b{background:var(--orange)} .lg-dot.p{background:var(--purple)}
+.lg-line{width:17px;height:3px;border-radius:2px;flex:0 0 auto}
+.lg-line.green{background:#16a34a} .lg-line.red{background:#e11d48} .lg-line.orange{background:var(--orange)}
+.lg-line.blue{background:var(--blue)} .lg-line.teal{background:var(--teal)}
+.lg-box{width:13px;height:11px;border-radius:3px;background:rgba(37,99,235,.14);border:1px solid rgba(37,99,235,.35);flex:0 0 auto}
+
+.stage-badge{
+  position:absolute;top:18px;right:18px;z-index:4;display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;
+  background:#eaf6f4;color:#0f7a6b;border:1px solid #c9eae2;
+  box-shadow:0 10px 22px -16px rgba(30,64,120,.4);transition:background .2s,color .2s,border-color .2s;
+}
+.stage-badge.ok{background:#e8f6ef;color:#12724e;border-color:#bfe6d3}
+.stage-badge.warn{background:#fff5df;color:#96600a;border-color:#f2dcaa}
+.stage-badge.danger{background:#feeceb;color:#b93227;border-color:#f5c6c2}
+.stage-badge.info{background:#edf4ff;color:#1d55d6;border-color:#cfe0fb}
+.stage-hint{
+  position:absolute;left:50%;bottom:14px;z-index:4;transform:translateX(-50%);
+  font-size:11.5px;font-weight:500;color:#7f97b4;white-space:nowrap;letter-spacing:.03em;pointer-events:none;
+}
+.stage-toast{
+  position:absolute;left:50%;bottom:46px;z-index:6;transform:translate(-50%,8px);
+  display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);
+  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap;
+  color:#234a7a;background:rgba(255,255,255,.95);border:1px solid #cfe0f5;
+  box-shadow:0 12px 26px -16px rgba(30,64,120,.4);
+  opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s ease;
+}
+.stage-toast.show{opacity:1;transform:translate(-50%,0)}
+.stage-toast.success{border-color:#b9e2cf;background:#f2fbf7;color:#0f7a52}
+.stage-toast.danger{border-color:#f3c6c6;background:#fff5f4;color:#c0392b}
+.stage-toast.info{border-color:#cfe0f5;background:#f4f9ff;color:#23538f}
+
+/* ===== 右栏 ===== */
+.panel{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line)}
+.panel-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 22px 3px}
+.panel-kicker{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;color:#8ba1bd}
+.link-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;border:1px solid transparent;
+  background:transparent;cursor:pointer;font-size:11.5px;font-weight:500;color:#5b789b;white-space:nowrap;
+  transition:background .18s,color .18s,border-color .18s;
+}
+.link-btn:hover{background:#f1f6fd;border-color:#dbe8f7;color:var(--blue-deep)}
+.link-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.dim-switch{display:inline-flex;align-items:center;padding:2px;border-radius:9px;background:#eef4fb;border:1px solid #dce8f6;gap:2px;flex:0 0 auto}
+.dim-btn{
+  border:none;background:transparent;padding:4px 9px;border-radius:7px;cursor:pointer;
+  font-size:11px;font-weight:700;color:#5b789b;white-space:nowrap;letter-spacing:.02em;
+  transition:background .18s,color .18s,box-shadow .18s;
+}
+.dim-btn:hover{color:var(--blue-deep)}
+.dim-btn.is-active{background:#fff;color:var(--blue-deep);box-shadow:0 2px 6px -3px rgba(30,64,120,.42)}
+.dim-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.func-3d-tip{margin-top:5px;padding:4px 9px;border-radius:11px;background:var(--blue-soft);border:1px solid #dfeafb;font-size:11px;line-height:1.45;color:#31578a}
+.mode-btn:disabled{opacity:.42;cursor:not-allowed}
+.stage canvas.canvas3d{cursor:grab}
+.stage canvas.canvas3d:active{cursor:grabbing}
+.panel-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 22px 10px;scrollbar-width:thin;scrollbar-color:#c8daee transparent;overscroll-behavior:contain}
+.panel-scroll::-webkit-scrollbar{width:5px}
+.panel-scroll::-webkit-scrollbar-thumb{background:#c8daee;border-radius:99px}
+.panel-sec{padding:8px 0 9px;border-top:1px solid var(--line)}
+.panel-sec-first{border-top:none;padding-top:3px}
+.sec-head{display:flex;align-items:baseline;gap:7px;margin-bottom:6px;min-width:0}
+.sec-head .num{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.02em}
+.sec-head h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.015em;color:#0d2544;white-space:nowrap}
+.sec-note{margin-left:auto;font-size:10.5px;font-weight:500;color:#8aa0bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 选项 chips */
+.shape-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.shape-chip,.func-chip{
+  padding:6px 4px;border-radius:10px;cursor:pointer;text-align:center;white-space:nowrap;
+  border:1px solid #dce8f6;background:#f8fbff;color:#3f6088;
+  font-size:11.5px;font-weight:600;line-height:1.25;
+  transition:background .18s,color .18s,border-color .18s,transform .16s,box-shadow .18s;
+}
+.shape-chip:hover,.func-chip:hover{background:#fff;border-color:#a9c9f5;color:var(--blue-deep)}
+.shape-chip:active,.func-chip:active{transform:scale(.97)}
+.shape-chip.is-active,.func-chip.is-active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 14px -9px rgba(37,99,235,.75)}
+.shape-chip:focus-visible,.func-chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.func-chip{font-family:var(--mono);font-size:11px;padding:6px 3px}
+.func-chip .f-sub{display:block;font-family:var(--sans);font-size:9px;font-weight:500;opacity:.72;margin-top:1px}
+
+/* 模式切换 */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:11px;background:#eef4fb;border:1px solid #e1ecf8}
+.mode-btn{
+  border:none;background:transparent;cursor:pointer;padding:6px 4px;border-radius:8px;white-space:nowrap;
+  font-size:11.5px;font-weight:600;color:#5b789b;transition:background .18s,color .18s,box-shadow .18s;
+}
+.mode-btn:hover{color:var(--blue-deep)}
+.mode-btn.is-active{background:#fff;color:var(--blue-deep);box-shadow:0 3px 9px -5px rgba(30,64,120,.35)}
+.mode-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* 判定区 */
+.status-pill{display:inline-flex;align-items:center;margin-left:auto;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.status-pill.ok{background:#e8f6ef;color:#12724e}
+.status-pill.warn{background:#fff4dd;color:#9a6206}
+.status-pill.danger{background:#feeceb;color:#b93227}
+.status-pill.neutral{background:#eef4fb;color:#5b789b}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:2px}
+.metric{min-width:0}
+.metric.wide{grid-column:1/-1}
+.metric-label{display:block;font-size:10px;font-weight:500;line-height:1.35;color:#7e97b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric-val{display:block;margin-top:1px;font-family:var(--mono);font-size:12.5px;font-weight:700;color:#0d2544;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric-val.pos{color:#0f8a5f}
+.metric-val.neg{color:#c0392b}
+.meter{height:7px;border-radius:99px;background:#e6eef8;overflow:hidden;margin-top:8px}
+.meter-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#22c55e);width:100%;transition:width .25s ease,background .25s ease}
+.meter-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.meter-fill.danger{background:linear-gradient(90deg,#dc2626,#f43f5e)}
+.note-box{margin:8px 0 0;padding:7px 10px;border-radius:11px;background:var(--blue-soft);border:1px solid #dfeafb;font-size:11px;line-height:1.55;color:#31578a}
+.note-box.ok{background:#f1faf6;border-color:#cdebdc;color:#166646}
+.note-box.warn{background:#fff8ea;border-color:#f2e2bd;color:#8a5a08}
+.note-box.danger{background:#fff4f3;border-color:#f6d0cc;color:#a8322a}
+
+/* 按钮 */
+.btn-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.btn-primary{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;
+  border:none;border-radius:11px;cursor:pointer;background:linear-gradient(150deg,#2c6ef2 0%,#1e56dd 100%);color:#fff;
+  font-size:12.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 10px 20px -12px rgba(37,99,235,.8), inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .16s,box-shadow .16s,filter .16s;
+}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn-ghost{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:38px;padding:0 12px;
+  border-radius:11px;cursor:pointer;border:1px solid #d7e4f4;background:#fff;color:#1f406d;
+  font-size:12px;font-weight:600;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.btn-ghost:hover{background:#f5f9ff;border-color:#a9c9f5;color:var(--blue-deep)}
+.btn-ghost:active{transform:scale(.98)}
+.btn-ghost:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* 滑条 */
+.k-row{display:flex;align-items:center;gap:9px}
+.k-label{flex:0 0 auto;font-family:var(--serif);font-style:italic;font-size:14px;font-weight:600;color:#3d5f88;white-space:nowrap}
+input[type=range].range{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;height:20px;margin:0;padding:0;background:transparent;cursor:pointer;
+}
+input[type=range].range::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#2563eb 0%,#2563eb var(--p,50%),#dfe9f6 var(--p,50%),#dfe9f6 100%);box-shadow:inset 0 0 0 1px rgba(37,99,235,.06)}
+input[type=range].range::-moz-range-track{height:6px;border-radius:99px;background:#dfe9f6}
+input[type=range].range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;
+  background:#2563eb;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(37,99,235,.45),0 0 0 1px rgba(37,99,235,.25);
+  transition:transform .15s ease;
+}
+input[type=range].range::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#2563eb;border:2.5px solid #fff}
+input[type=range].range:hover::-webkit-slider-thumb{transform:scale(1.08)}
+input[type=range].range:focus-visible{outline:none}
+input[type=range].range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(37,99,235,.24),0 2px 8px rgba(37,99,235,.45)}
+.k-out{flex:0 0 auto;min-width:42px;text-align:right;font-family:var(--mono);font-size:13px;font-weight:700;color:#0f2742;font-variant-numeric:tabular-nums}
+.k-row input.range{flex:1 1 auto;min-width:0}
+.lambda-formula{margin-top:6px;font-family:var(--mono);font-size:10.5px;line-height:1.5;color:#3d5f88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lambda-block{transition:opacity .2s}
+.lambda-block.is-disabled{opacity:.38;pointer-events:none}
+
+/* 定义卡 */
+.eq-card{padding:9px 12px 10px;border-radius:13px;background:#f4f9ff;border:1px solid #dbe9fa}
+.eq-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:11px;font-weight:700;color:#3d5f88}
+.eq-head .eq-tag{font-family:var(--mono);font-size:9.5px;font-weight:600;color:var(--blue)}
+.def-body{font-size:11px;line-height:1.62;color:#47678f}
+.def-body b{color:#0d2544}
+.def-body .mono{font-family:var(--mono);font-size:10.5px;color:#1d4ed8}
+
+/* 开关 */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.toggle{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:11.5px;font-weight:500;color:#35547a;min-width:0}
+.toggle input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.toggle-track{position:relative;flex:0 0 auto;width:28px;height:16px;border-radius:999px;background:#d5e2f1;transition:background .2s ease}
+.toggle-thumb{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,40,80,.25);transition:transform .2s ease}
+.toggle input:checked + .toggle-track{background:var(--blue)}
+.toggle input:checked + .toggle-track .toggle-thumb{transform:translateX(12px)}
+.toggle input:focus-visible + .toggle-track{box-shadow:0 0 0 3px rgba(37,99,235,.24)}
+.func-hint{font-size:10.5px;color:#8aa0bc;white-space:nowrap}
+
+/* 页脚 */
+.formula-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 8px 0}
+.fb-math{font-family:var(--math);font-style:italic;font-weight:600;font-size:17px;color:#163a63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em;min-width:0}
+.fb-math .hl{color:#0f766e}
+.fb-note{font-size:12px;font-weight:500;color:#7f97b4;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* ===== 响应式 ===== */
+@media (max-width:1120px){
+  .app{padding:0 18px 10px}
+  .lab-view{grid-template-columns:minmax(0,1fr) 360px}
+  .panel-top{padding:7px 18px 3px}
+  .panel-scroll{padding:2px 18px 10px}
+  .brand-title{font-size:30px}
+  .formula-main{font-size:24px}
+}
+@media (max-width:940px){
+  .topbar{padding:12px 4px 10px}
+  .brand-title{font-size:28px}
+  .formula-main{font-size:21px}
+  .card{height:auto;min-height:0;overflow:visible}
+  .lab-view{grid-template-columns:minmax(0,1fr);height:auto}
+  .stage{height:56vh;height:56svh;min-height:400px;max-height:560px;border-radius:26px 26px 0 0}
+  .panel{height:auto;border-left:none;border-top:1px solid var(--line);border-radius:0 0 26px 26px}
+  .panel-scroll{overflow:visible;padding-bottom:18px}
+  .formula-bar{flex-direction:column;align-items:flex-start;gap:5px;padding:11px 6px 2px}
+  .fb-note{text-align:left;white-space:normal}
+  .fb-math{font-size:15px;white-space:normal;line-height:1.5}
+  .header-formula-sub{display:none}
+}
+@media (max-width:700px){
+  .app{padding:0 10px 10px}
+  .topbar{padding:10px 4px 8px;gap:10px;align-items:flex-start}
+  .brand{gap:10px}
+  .brand-mark{width:40px;height:40px;border-radius:12px}
+  .brand-mark svg{width:25px;height:25px}
+  .brand-kicker{font-size:9.5px;letter-spacing:.1em}
+  .brand-title{font-size:25px}
+  .formula-main{font-size:16px;padding-top:6px}
+  .tabs{padding:0 2px 8px;gap:5px;flex-wrap:wrap}
+  .tab-btn{padding:7px 12px;font-size:12px}
+  .card{border-radius:20px}
+  .stage{min-height:380px;border-radius:20px 20px 0 0}
+  .stage-legend{top:10px;left:10px;gap:5px 10px;padding:6px 10px;font-size:10.5px}
+  .stage-badge{top:auto;bottom:34px;right:10px;padding:6px 10px;font-size:11px}
+  .stage-hint{font-size:10px;bottom:10px;letter-spacing:.01em}
+  .stage-toast{bottom:70px;font-size:11px;padding:7px 11px;white-space:normal;text-align:center;max-width:calc(100% - 28px)}
+  .panel-top{padding:10px 16px 3px}
+  .panel-scroll{padding:2px 16px 16px}
+  .sec-head h3{font-size:14px}
+  .shape-grid{gap:5px}
+  .shape-chip{font-size:11px;padding:6px 2px}
+  .func-chip{font-size:10px}
+}
+@media (max-height:760px) and (min-width:941px){
+  .topbar{padding:8px 4px 6px}
+  .brand-mark{width:40px;height:40px;border-radius:12px}
+  .brand-title{font-size:28px}
+  .formula-main{font-size:23px}
+  .tabs{padding-bottom:6px}
+  .tab-btn{padding:6px 13px;font-size:12px}
+  .card{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:540px}
+  .panel-sec{padding:6px 0 7px}
+  .note-box{padding:6px 9px;font-size:10.5px}
+  .formula-bar{padding:6px 8px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="29" height="29" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 33c5-16 12-20 17-10s11 6 17-11"/><circle cx="12" cy="30" r="3.1" fill="currentColor" stroke="none"/><circle cx="36" cy="15" r="3.1" fill="currentColor" stroke="none"/><path d="M12 30 36 15" stroke-dasharray="3 4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-kicker">凸优化 <span class="k-sep">/</span> 几何直觉实验室</span>
+        <h1 class="brand-title">凸集与凸函数</h1>
+      </div>
+    </div>
+    <div class="header-formula">
+      <div class="formula-main" id="hdrFormula">λx + (1−λ)y ∈ C</div>
+      <div class="header-formula-sub" id="hdrSub">凸集 · 任意两点的整条连线都不离开集合</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="选择实验">
+    <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="set"><span class="t-num">01</span>凸集 · 连线检验</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="func"><span class="t-num">02</span>凸函数 · 弦线与切线</button>
+  </nav>
+
+  <main class="card">
+    <!-- ================= 视图 1：凸集 ================= -->
+    <section class="lab-view" id="labSet" role="tabpanel">
+      <div class="stage" id="setStage">
+        <canvas id="setCanvas" aria-label="凸集连线检验画布：拖动 A、B 两点，观察线段是否始终留在集合内"></canvas>
+        <canvas id="set3DCanvas" class="canvas3d" aria-label="三维凸集连线检验：旋转观察集合体与 A、B 连线" hidden></canvas>
+        <div class="stage-legend" aria-hidden="true">
+          <span class="lg-item"><span class="lg-line green"></span>线段在集合内</span>
+          <span class="lg-item"><span class="lg-line red"></span>线段跑出集合</span>
+          <span class="lg-item"><span class="lg-dot a"></span>A</span>
+          <span class="lg-item"><span class="lg-dot b"></span>B</span>
+          <span class="lg-item"><span class="lg-dot p"></span>线段上的点 P</span>
+        </div>
+        <div class="stage-badge ok" id="setBadge">线段完全在集合内 ✓</div>
+        <div class="stage-toast" id="setToast"><span id="setToastText"></span></div>
+        <div class="stage-hint" id="setHint">拖动 A、B 两点 · 连线是绿色说明还在集合里，变红说明跑出去了</div>
+      </div>
+      <aside class="panel" aria-label="凸集实验控制面板">
+        <div class="panel-top">
+          <span class="panel-kicker">CONVEX SET · 连线检验</span>
+          <div class="dim-switch" id="setDimSwitch" role="group" aria-label="切换二维或三维视图">
+            <button class="dim-btn is-active" type="button" data-dim="2d">2D 平面</button>
+            <button class="dim-btn" type="button" data-dim="3d">3D 空间</button>
+          </div>
+          <button class="link-btn" id="setReset" type="button" title="恢复默认位置">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M5.2 9A8 8 0 1 1 4 14.5"/></svg>
+            <span>重置</span>
+          </button>
+        </div>
+        <div class="panel-scroll">
+          <section class="panel-sec panel-sec-first">
+            <div class="sec-head"><span class="num">01</span><h3>选一个集合</h3><span class="sec-note">它是不是凸集？</span></div>
+            <div class="shape-grid" id="shapeGrid" role="group" aria-label="选择集合形状"></div>
+          </section>
+          <section class="panel-sec">
+            <div class="sec-head"><span class="num">02</span><h3>判定结果</h3><span class="status-pill ok" id="setStatus">凸集</span></div>
+            <div class="readout">
+              <div class="metric"><span class="metric-label">点 A 坐标</span><span class="metric-val" id="setA">—</span></div>
+              <div class="metric"><span class="metric-label">点 B 坐标</span><span class="metric-val" id="setB">—</span></div>
+              <div class="metric"><span class="metric-label">线段在集合内</span><span class="metric-val" id="setRatio">100%</span></div>
+            </div>
+            <div class="meter" aria-hidden="true"><div class="meter-fill" id="setMeter"></div></div>
+            <p class="note-box ok" id="setVerdict">拖动 A、B 试试：整条线段始终留在集合里。</p>
+            <div class="btn-row">
+              <button class="btn-primary" id="findCounterBtn" type="button">自动找反例</button>
+              <button class="btn-ghost" id="setResetBtn" type="button">回到默认</button>
+            </div>
+          </section>
+          <section class="panel-sec">
+            <div class="sec-head"><span class="num">03</span><h3>线段上的点 P</h3><span class="sec-note">P = (1−λ)A + λB</span></div>
+            <div class="k-row">
+              <label class="k-label" for="lambdaSlider">λ</label>
+              <input class="range" type="range" id="lambdaSlider" min="0" max="1" step="0.01" value="0.5" aria-label="点 P 在线段上的位置比例">
+              <output class="k-out" id="lambdaOut">0.50</output>
+            </div>
+            <div class="lambda-formula" id="lambdaFormula">P = 0.50·A + 0.50·B</div>
+            <p class="note-box" id="lambdaNote">P 是线段上的一点：它是否还在集合内？</p>
+          </section>
+          <section class="panel-sec">
+            <div class="eq-card">
+              <div class="eq-head"><span>什么是凸集</span><span class="eq-tag">DEFINITION</span></div>
+              <div class="def-body">如果集合 <b>C</b> 中任意两点 <span class="mono">x, y</span> 的连线都完全落在 <b>C</b> 内，即对任意 <span class="mono">λ ∈ [0, 1]</span> 都有 <span class="mono">λx + (1−λ)y ∈ C</span>，就称 <b>C 是凸集</b>。<br>几何直觉：<b>任意两点连线不出界</b>。找到一对点连线跑出集合，就能否定凸性。</div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= 视图 2：凸函数 ================= -->
+    <section class="lab-view" id="labFunc" role="tabpanel" hidden>
+      <div class="stage" id="funcStage">
+        <canvas id="funcCanvas" aria-label="凸函数检验画布：拖动 A、B 或切点，观察弦与切线和函数曲线的位置关系"></canvas>
+        <canvas id="func3DCanvas" class="canvas3d" aria-label="三维凸函数检验：旋转观察曲面与空间弦" hidden></canvas>
+        <div class="stage-legend" aria-hidden="true">
+          <span class="lg-item"><span class="lg-line blue"></span>函数曲线 y = f(x)</span>
+          <span class="lg-item" id="lgChord"><span class="lg-line orange"></span>弦 AB</span>
+          <span class="lg-item" id="lgTangent" hidden><span class="lg-line teal"></span>切线</span>
+          <span class="lg-item" id="lgEpi"><span class="lg-box"></span>上镜图 y ≥ f(x)</span>
+        </div>
+        <div class="stage-badge ok" id="funcBadge">弦在曲线上方 ✓</div>
+        <div class="stage-toast" id="funcToast"><span id="funcToastText"></span></div>
+        <div class="stage-hint" id="funcHint">拖动曲线上的 A、B 两点 · 看橙色弦是否始终压在蓝色曲线上方</div>
+      </div>
+      <aside class="panel" aria-label="凸函数实验控制面板">
+        <div class="panel-top">
+          <span class="panel-kicker">CONVEX FUNCTION · 弦线与切线</span>
+          <div class="dim-switch" id="funcDimSwitch" role="group" aria-label="切换三维曲面或二维曲线">
+            <button class="dim-btn is-active" type="button" data-dim="2d">2D 曲线</button>
+            <button class="dim-btn" type="button" data-dim="3d">3D 曲面</button>
+          </div>
+          <button class="link-btn" id="funcReset" type="button" title="恢复默认">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M5.2 9A8 8 0 1 1 4 14.5"/></svg>
+            <span>重置</span>
+          </button>
+        </div>
+        <div class="panel-scroll">
+          <section class="panel-sec panel-sec-first">
+            <div class="sec-head"><span class="num">01</span><h3>选一个函数</h3><span class="sec-note">它是不是凸函数？</span></div>
+            <div class="shape-grid" id="funcGrid" role="group" aria-label="选择函数"></div>
+          </section>
+          <section class="panel-sec">
+            <div class="sec-head"><span class="num">02</span><h3>检验方式</h3><span class="sec-note">两种等价视角</span></div>
+            <div class="mode-switch" role="group" aria-label="选择检验方式">
+              <button class="mode-btn is-active" type="button" data-mode="chord">弦线检验</button>
+              <button class="mode-btn" type="button" data-mode="tangent">切线支撑</button>
+            </div>
+            <div class="func-3d-tip" id="func3dTip" hidden>3D 弦检验：拖动<b>地面的 A、B 投影点</b>，橙色空间弦连曲面上两点；穿到曲面下方会变红。</div>
+            <div class="switch-row" id="funcSwitchRow">
+              <label class="toggle" for="tglEpi">
+                <input type="checkbox" id="tglEpi" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span>显示上镜图（函数上方区域）</span>
+              </label>
+              <span class="func-hint" id="funcDefTag">f″ ≥ 0</span>
+            </div>
+          </section>
+          <section class="panel-sec">
+            <div class="sec-head"><span class="num">03</span><h3>判定结果</h3><span class="status-pill ok" id="funcStatus">凸函数</span></div>
+            <div class="readout">
+              <div class="metric"><span class="metric-label" id="mL1">f(x<sub>λ</sub>)</span><span class="metric-val" id="mV1">—</span></div>
+              <div class="metric"><span class="metric-label" id="mL2">弦上插值</span><span class="metric-val" id="mV2">—</span></div>
+              <div class="metric"><span class="metric-label" id="mL3">弦 − 函数值</span><span class="metric-val" id="mV3">—</span></div>
+            </div>
+            <p class="note-box ok" id="funcVerdict">拖动 A、B：弦始终在曲线上方。</p>
+            <div class="btn-row">
+              <button class="btn-primary" id="findFuncBtn" type="button">自动找反例</button>
+              <button class="btn-ghost" id="funcResetBtn" type="button">回到默认</button>
+            </div>
+          </section>
+          <section class="panel-sec">
+            <div class="lambda-block" id="lambdaBlock">
+              <div class="sec-head"><span class="num">04</span><h3>弦上的插值点</h3><span class="sec-note">Jensen 不等式</span></div>
+              <div class="k-row">
+                <label class="k-label" for="fLambda">λ</label>
+                <input class="range" type="range" id="fLambda" min="0" max="1" step="0.01" value="0.5" aria-label="插值点位置 λ">
+                <output class="k-out" id="fLambdaOut">0.50</output>
+              </div>
+              <div class="lambda-formula" id="fLambdaFormula">x_λ = (1−λ)a + λb</div>
+            </div>
+          </section>
+          <section class="panel-sec">
+            <div class="eq-card">
+              <div class="eq-head"><span>什么是凸函数</span><span class="eq-tag">DEFINITION</span></div>
+              <div class="def-body">对定义域内任意两点 <span class="mono">x, y</span> 和任意 <span class="mono">λ ∈ [0, 1]</span>，都有 <span class="mono">f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y)</span>，则称 <b>f 是凸函数</b>。<br>几何直觉：<b>图像上任意两点的弦都在曲线上方（或重合）</b>；等价地，曲线上方的区域（上镜图）是凸集，且每一点的切线都在曲线下方。</div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="formula-bar">
+    <div class="fb-math" id="footerMain">λx + (1−λ)y ∈ C，∀x, y ∈ C，λ ∈ [0, 1]</div>
+    <div class="fb-note" id="footerNote">凸集：集合中任意两点的整条连线都不离开集合。</div>
+  </footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (v, d = 2) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d);
+  const setTxt = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+
+  let toastTimer = null;
+  function showToast(el, txtEl, msg, cls) {
+    if (!el) return;
+    $(txtEl).textContent = msg;
+    el.className = 'stage-toast show ' + (cls || 'info');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.classList.remove('show'); }, 2400);
+  }
+
+  /* =========================================================
+   * 视图切换
+   * ========================================================= */
+  const HDR = {
+    set: { formula: 'λx + (1−λ)y ∈ C', sub: '凸集 · 任意两点的整条连线都不离开集合',
+           foot: 'λx + (1−λ)y ∈ C，∀x, y ∈ C，λ ∈ [0, 1]', note: '凸集：集合中任意两点的整条连线都不离开集合。' },
+    func: { formula: 'f(λx+(1−λ)y) ≤ λf(x)+(1−λ)f(y)', sub: '凸函数 · 任意两点的弦都在曲线上方',
+            foot: 'f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y)', note: '凸函数：图像上任意两点的弦都在曲线上方（或重合），上镜图是凸集。' }
+  };
+  let activeTab = 'set';
+  function activateTab(name) {
+    activeTab = name;
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('labSet').hidden = name !== 'set';
+    $('labFunc').hidden = name !== 'func';
+    const h = HDR[name];
+    setTxt('hdrFormula', h.formula); setTxt('hdrSub', h.sub);
+    setTxt('footerMain', h.foot); setTxt('footerNote', h.note);
+    requestAnimationFrame(() => {
+      if (name === 'set') {
+        if (dimState.set === '3d') { if (!S3.inited) initSet3D(); resizeSet3D(); updateSet3D(); }
+        else { fitSet(); drawSet(); }
+      } else {
+        if (dimState.func === '3d') { if (!F3.inited) initFunc3D(); resizeFunc3D(); updateFunc3D(); updateFunc3DUI(); }
+        else { fitFunc(); drawFunc(); }
+      }
+    });
+  }
+  document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab)));
+
+  /* =========================================================
+   * 实验一：凸集
+   * ========================================================= */
+  const SET_W = { x0: -1.55, x1: 1.55, y0: -0.98, y1: 0.98 };
+
+  function polyInside(verts, x, y) {
+    let inside = false;
+    for (let i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+      const xi = verts[i][0], yi = verts[i][1], xj = verts[j][0], yj = verts[j][1];
+      const hit = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+      if (hit) inside = !inside;
+    }
+    return inside;
+  }
+  function makeStar() {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 0.82 : 0.35;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    return pts;
+  }
+  const HEX = [[-0.95, -0.28], [-0.36, -0.74], [0.5, -0.72], [0.98, -0.06], [0.52, 0.68], [-0.42, 0.76], [-0.98, 0.26]];
+  const LSHAPE = [[-0.78, -0.68], [0.72, -0.68], [0.72, -0.16], [-0.12, -0.16], [-0.12, 0.7], [-0.78, 0.7]];
+  const STAR = makeStar();
+
+  const SHAPES = {
+    disk: {
+      name: '圆盘', name3d: '球体', convex: true, kind: 'disk', r: 0.8,
+      inside: (x, y) => x * x + y * y <= 0.8 * 0.8,
+      A: [-0.48, 0.26], B: [0.42, -0.3], label: '圆盘'
+    },
+    ellipse: {
+      name: '椭圆', name3d: '椭球', convex: true, kind: 'ellipse', rx: 1.12, ry: 0.62,
+      inside: (x, y) => (x / 1.12) ** 2 + (y / 0.62) ** 2 <= 1,
+      A: [-0.78, 0.22], B: [0.72, -0.26], label: '椭圆'
+    },
+    polygon: {
+      name: '凸六边形', name3d: '六棱柱', convex: true, kind: 'poly', verts: HEX,
+      inside: (x, y) => polyInside(HEX, x, y),
+      A: [-0.52, -0.3], B: [0.56, 0.2], label: '凸六边形'
+    },
+    crescent: {
+      name: '月牙', name3d: '月牙柱', convex: false, kind: 'crescent',
+      inside: (x, y) => ((x + 0.16) ** 2 + y * y <= 0.82 * 0.82) && ((x - 0.3) ** 2 + (y - 0.02) ** 2 > 0.72 * 0.72),
+      A: [-0.62, 0.38], B: [-0.62, -0.38], label: '月牙'
+    },
+    lshape: {
+      name: 'L 形', name3d: 'L 形柱', convex: false, kind: 'poly', verts: LSHAPE,
+      inside: (x, y) => polyInside(LSHAPE, x, y),
+      A: [-0.45, 0.35], B: [0.42, 0.3], label: 'L 形'
+    },
+    star: {
+      name: '五角星', name3d: '五角星柱', convex: false, kind: 'poly', verts: STAR,
+      inside: (x, y) => polyInside(STAR, x, y),
+      A: [-0.02, 0.35], B: [0.02, -0.4], label: '五角星'
+    },
+    annulus: {
+      name: '圆环', name3d: '圆环体', convex: false, kind: 'annulus', rIn: 0.34, rOut: 0.8,
+      inside: (x, y) => { const r2 = x * x + y * y; return r2 >= 0.34 * 0.34 && r2 <= 0.8 * 0.8; },
+      A: [0.57, 0.1], B: [-0.57, -0.1], label: '圆环'
+    }
+  };
+
+  const S = { shapeId: 'disk', ax: 0, ay: 0, bx: 0, by: 0, lambda: 0.5, drag: null, handlePts: [], view: null };
+  const setCanvas = $('setCanvas');
+  const sctx = setCanvas.getContext('2d');
+  let setDpr = 1;
+  const dimState = { set: '2d', func: '2d' };
+  const shapeName = (sh) => (dimState.set === '3d' && sh.name3d) ? sh.name3d : sh.name;
+
+  function buildShapeGrid() {
+    const grid = $('shapeGrid');
+    grid.innerHTML = '';
+    Object.keys(SHAPES).forEach((id) => {
+      const sh = SHAPES[id];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'shape-chip'; b.dataset.shape = id;
+      b.innerHTML = dimState.set === '3d' ? sh.name3d : sh.name;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => selectShape(id));
+      grid.appendChild(b);
+    });
+  }
+  function selectShape(id) {
+    S.shapeId = id;
+    const sh = SHAPES[id];
+    S.ax = sh.A[0]; S.ay = sh.A[1]; S.bx = sh.B[0]; S.by = sh.B[1];
+    S.lambda = 0.5; S.drag = null;
+    document.querySelectorAll('.shape-chip').forEach((b) => {
+      const on = b.dataset.shape === id;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (dimState.set === '3d') {
+      if (S3.inited) { buildSet3DMesh(); updateSet3D(); }
+    } else {
+      drawSet();
+    }
+    updateSetUI();
+  }
+
+  function fitSet() {
+    const r = setCanvas.parentElement.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return false;
+    setDpr = DPR();
+    setCanvas.width = Math.round(r.width * setDpr);
+    setCanvas.height = Math.round(r.height * setDpr);
+    sctx.setTransform(setDpr, 0, 0, setDpr, 0, 0);
+    const W = r.width, H = r.height;
+    const scale = Math.min(W / (SET_W.x1 - SET_W.x0), H / (SET_W.y1 - SET_W.y0));
+    const ox = (W - (SET_W.x1 - SET_W.x0) * scale) / 2;
+    const oy = (H - (SET_W.y1 - SET_W.y0) * scale) / 2;
+    S.view = { W, H, scale, ox, oy };
+    return true;
+  }
+  const sxToPx = (v, x) => v.ox + (x - SET_W.x0) * v.scale;
+  const syToPx = (v, y) => v.H - v.oy - (y - SET_W.y0) * v.scale;
+  function setPxToWorld(v, px, py) {
+    return [SET_W.x0 + (px - v.ox) / v.scale, SET_W.y0 + (v.H - v.oy - py) / v.scale];
+  }
+
+  function traceShape(ctx, sh, v) {
+    ctx.beginPath();
+    if (sh.kind === 'disk') {
+      ctx.arc(sxToPx(v, 0), syToPx(v, 0), sh.r * v.scale, 0, Math.PI * 2);
+    } else if (sh.kind === 'ellipse') {
+      ctx.ellipse(sxToPx(v, 0), syToPx(v, 0), sh.rx * v.scale, sh.ry * v.scale, 0, 0, Math.PI * 2);
+    } else if (sh.kind === 'crescent') {
+      ctx.arc(sxToPx(v, -0.16), syToPx(v, 0), 0.82 * v.scale, 0, Math.PI * 2);
+      ctx.moveTo(sxToPx(v, 0.3) + 0.72 * v.scale, syToPx(v, 0.02));
+      ctx.arc(sxToPx(v, 0.3), syToPx(v, 0.02), 0.72 * v.scale, 0, Math.PI * 2, true);
+    } else if (sh.kind === 'annulus') {
+      ctx.arc(sxToPx(v, 0), syToPx(v, 0), sh.rOut * v.scale, 0, Math.PI * 2);
+      ctx.moveTo(sxToPx(v, 0) + sh.rIn * v.scale, syToPx(v, 0));
+      ctx.arc(sxToPx(v, 0), syToPx(v, 0), sh.rIn * v.scale, 0, Math.PI * 2, true);
+    } else {
+      sh.verts.forEach((p, i) => {
+        const px = sxToPx(v, p[0]), py = syToPx(v, p[1]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+    }
+  }
+
+  function evalSet() {
+    const sh = SHAPES[S.shapeId];
+    const N = 200;
+    const pts = []; let insideCount = 0; let firstOut = -1;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const x = S.ax + (S.bx - S.ax) * t, y = S.ay + (S.by - S.ay) * t;
+      const ins = sh.inside(x, y);
+      if (ins) insideCount++; else if (firstOut < 0) firstOut = t;
+      pts.push({ t, x, y, ins });
+    }
+    return {
+      pts, ratio: insideCount / (N + 1), firstOut,
+      aIn: sh.inside(S.ax, S.ay), bIn: sh.inside(S.bx, S.by)
+    };
+  }
+
+  function drawSet() {
+    const v = S.view; if (!v) return;
+    const ctx = sctx, W = v.W, H = v.H;
+    ctx.clearRect(0, 0, W, H);
+    const sh = SHAPES[S.shapeId];
+
+    // 网格与坐标轴
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#e6eef9';
+    ctx.beginPath();
+    for (let gx = -1.5; gx <= 1.51; gx += 0.5) { const px = sxToPx(v, gx); ctx.moveTo(px, syToPx(v, SET_W.y1)); ctx.lineTo(px, syToPx(v, SET_W.y0)); }
+    for (let gy = -1; gy <= 1.01; gy += 0.5) { if (Math.abs(gy) > SET_W.y1) continue; const py = syToPx(v, gy); ctx.moveTo(sxToPx(v, SET_W.x0), py); ctx.lineTo(sxToPx(v, SET_W.x1), py); }
+    ctx.stroke();
+    ctx.strokeStyle = '#b9cfe6'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sxToPx(v, SET_W.x0), syToPx(v, 0)); ctx.lineTo(sxToPx(v, SET_W.x1), syToPx(v, 0));
+    ctx.moveTo(sxToPx(v, 0), syToPx(v, SET_W.y1)); ctx.lineTo(sxToPx(v, 0), syToPx(v, SET_W.y0));
+    ctx.stroke();
+
+    // 集合本体
+    ctx.save();
+    traceShape(ctx, sh, v);
+    ctx.fillStyle = 'rgba(120, 190, 232, .30)';
+    ctx.fill('evenodd');
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#2c7fb8'; ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // 线段（按内外分段着色）
+    const res = evalSet();
+    const ptsPx = res.pts.map((p) => [sxToPx(v, p.x), syToPx(v, p.y)]);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let i = 0;
+    while (i < res.pts.length) {
+      const ins = res.pts[i].ins;
+      let j = i + 1;
+      while (j < res.pts.length && res.pts[j].ins === ins) j++;
+      ctx.beginPath();
+      ctx.moveTo(ptsPx[i][0], ptsPx[i][1]);
+      for (let k = i + 1; k < Math.min(j + 1, res.pts.length); k++) ctx.lineTo(ptsPx[k][0], ptsPx[k][1]);
+      if (ins) { ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3.4; }
+      else {
+        ctx.strokeStyle = 'rgba(225,29,72,.18)'; ctx.lineWidth = 9; ctx.stroke();
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4.2;
+      }
+      ctx.stroke();
+      i = j;
+    }
+
+    // 点 P
+    const lam = S.lambda;
+    const pxW = S.ax + (S.bx - S.ax) * lam, pyW = S.ay + (S.by - S.ay) * lam;
+    const pIn = sh.inside(pxW, pyW);
+    const pPx = sxToPx(v, pxW), pPy = syToPx(v, pyW);
+
+    // 端点 A / B
+    S.handlePts = [
+      { id: 'a', x: sxToPx(v, S.ax), y: syToPx(v, S.ay) },
+      { id: 'b', x: sxToPx(v, S.bx), y: syToPx(v, S.by) }
+    ];
+    function drawHandle(pt, color, label, sub) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(15,40,80,.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 2.8; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
+      ctx.strokeStyle = color; ctx.globalAlpha = 0.28; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+      // 标签
+      const tw = 18, th = 17;
+      const lx = pt.x - tw / 2 + (sub ? sub * 14 : 0), ly = pt.y - 32;
+      roundRect(ctx, lx, ly, tw, th, 6); ctx.fillStyle = '#0f2138'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '700 11px JetBrains Mono, Consolas, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + tw / 2, ly + th / 2 + 0.5);
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    drawHandle(S.handlePts[0], '#2563eb', 'A', -1);
+    drawHandle(S.handlePts[1], '#ff5a1f', 'B', 1);
+
+    // P 点
+    ctx.save();
+    ctx.beginPath(); ctx.arc(pPx, pPy, 15, 0, Math.PI * 2);
+    ctx.fillStyle = pIn ? 'rgba(124,58,237,.16)' : 'rgba(225,29,72,.2)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(pPx, pPy, 6.6, 0, Math.PI * 2);
+    ctx.fillStyle = pIn ? '#7c3aed' : '#e11d48'; ctx.fill();
+    ctx.lineWidth = 2.4; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.restore();
+    roundRect(ctx, pPx + 11, pPy - 24, 44, 17, 6); ctx.fillStyle = pIn ? '#5b21b6' : '#9f1239'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 10.5px JetBrains Mono, Consolas, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('P', pPx + 33, pPy - 15);
+  }
+
+  function updateSetUI() {
+    const sh = SHAPES[S.shapeId];
+    const res = evalSet();
+    const valid = res.aIn && res.bIn;
+    const ratio = res.ratio;
+    const shIcon = sh.convex ? '✓' : '✗';
+    setTxt('setA', `(${fmt(S.ax)}, ${fmt(S.ay)})${res.aIn ? '' : ' 集合外'}`);
+    setTxt('setB', `(${fmt(S.bx)}, ${fmt(S.by)})${res.bIn ? '' : ' 集合外'}`);
+    setTxt('setRatio', Math.round(ratio * 100) + '%');
+    const meter = $('setMeter');
+    meter.style.width = (ratio * 100).toFixed(1) + '%';
+    const badge = $('setBadge'), pill = $('setStatus'), verdict = $('setVerdict');
+    verdict.className = 'note-box';
+    if (!valid) {
+      badge.textContent = '请把 A、B 放进集合内'; badge.className = 'stage-badge info';
+      pill.textContent = '未构成检验'; pill.className = 'status-pill neutral';
+      verdict.classList.add('warn');
+      verdict.textContent = '凸集的定义只讨论集合内的两点：A、B 都在集合里，连线检验才有意义。把落在外面的点拖回来试试。';
+      meter.className = 'meter-fill warn';
+    } else if (ratio >= 0.999) {
+      if (sh.convex) {
+        badge.textContent = '线段完全在集合内 ✓'; badge.className = 'stage-badge ok';
+        pill.textContent = '这是凸集 ✓'; pill.className = 'status-pill ok';
+        verdict.classList.add('ok');
+        verdict.textContent = `在「${shapeName(sh)}」里任取 A、B，整条连线都留在集合内。这正是凸集：任意两点连线不出界。试试拖动 A、B，或换一个集合。`;
+        meter.className = 'meter-fill';
+      } else {
+        badge.textContent = '这对点没找到反例'; badge.className = 'stage-badge warn';
+        pill.textContent = '这对点合规'; pill.className = 'status-pill warn';
+        verdict.classList.add('warn');
+        verdict.textContent = `这一对点之间的线段还在「${shapeName(sh)}」内，但凸集要求所有点对都成立。换个位置拖一拖，或点「自动找反例」。`;
+        meter.className = 'meter-fill warn';
+      }
+    } else {
+      badge.textContent = '线段跑出了集合 ✗'; badge.className = 'stage-badge danger';
+      pill.textContent = '不是凸集 ✗'; pill.className = 'status-pill danger';
+      verdict.classList.add('danger');
+      verdict.textContent = `红色那段已经离开「${shapeName(sh)}」：存在 λ∈[0,1] 使 λA+(1−λ)B ∉ C。找到一对反例，就足以说明它不是凸集。`;
+      meter.className = 'meter-fill danger';
+    }
+
+    const lam = S.lambda;
+    const w1 = 1 - lam;
+    setTxt('lambdaOut', lam.toFixed(2));
+    $('lambdaSlider').style.setProperty('--p', (lam * 100).toFixed(1) + '%');
+    setTxt('lambdaFormula', `P = ${w1.toFixed(2)}·A + ${lam.toFixed(2)}·B`);
+    const px = S.ax * w1 + S.bx * lam, py = S.ay * w1 + S.by * lam;
+    const pIn = sh.inside(px, py);
+    const ln = $('lambdaNote');
+    ln.className = 'note-box ' + (pIn ? 'ok' : 'danger');
+    ln.textContent = pIn
+      ? `P = (${fmt(px)}, ${fmt(py)})，还在集合内 ✓ —— 定义要求所有 λ 都成立，可以拖动滑条逐点检查。`
+      : `P = (${fmt(px)}, ${fmt(py)})，已经跑出集合 ✗ —— 这个 λ 就违反了凸集的定义。`;
+  }
+
+  function findSetCounter() {
+    const sh = SHAPES[S.shapeId];
+    if (sh.convex) {
+      showToast($('setToast'), 'setToastText', `「${shapeName(sh)}」是凸集：任意两点连线都在里面，找不到反例 ✓`, 'success');
+      return;
+    }
+    // 在集合内撒点
+    const cand = [];
+    for (let gx = -1.5; gx <= 1.5; gx += 0.055) {
+      for (let gy = -0.92; gy <= 0.92; gy += 0.055) {
+        if (sh.inside(gx, gy)) cand.push([gx, gy]);
+      }
+    }
+    if (cand.length < 4) return;
+    let best = { score: 0, a: null, b: null, lambdas: [] };
+    const N = 36;
+    for (let it = 0; it < 5500; it++) {
+      const i = Math.floor(Math.random() * cand.length);
+      const j = Math.floor(Math.random() * cand.length);
+      if (i === j) continue;
+      const A = cand[i], B = cand[j];
+      const dx = B[0] - A[0], dy = B[1] - A[1];
+      if (dx * dx + dy * dy < 0.05) continue;
+      let out = 0; const outs = [];
+      for (let k = 0; k <= N; k++) {
+        const t = k / N;
+        const ins = sh.inside(A[0] + dx * t, A[1] + dy * t);
+        if (!ins) { out++; outs.push(t); }
+      }
+      const score = out / (N + 1);
+      if (score > best.score + 1e-6) {
+        // 取最长连续出界段的中点作为 P
+        let mid = 0.5, runStart = null, bestLen = 0;
+        for (let k = 0; k <= N; k++) {
+          const t = k / N, ins = sh.inside(A[0] + dx * t, A[1] + dy * t);
+          if (!ins && runStart === null) runStart = t;
+          if ((ins || k === N) && runStart !== null) { const len = t - runStart; if (len > bestLen) { bestLen = len; mid = (runStart + t) / 2; } runStart = null; }
+        }
+        best = { score, a: A, b: B, lambda: mid };
+      }
+    }
+    if (!best.a || best.score < 0.02) {
+      showToast($('setToast'), 'setToastText', '这对集合没有找到明显反例，再试一次或手动拖动', 'info');
+      return;
+    }
+    S.ax = best.a[0]; S.ay = best.a[1]; S.bx = best.b[0]; S.by = best.b[1]; S.lambda = best.lambda;
+    $('lambdaSlider').value = String(S.lambda.toFixed(2));
+    if (dimState.set === '3d') { if (S3.inited) updateSet3D(); } else drawSet();
+    updateSetUI();
+    showToast($('setToast'), 'setToastText', '找到反例：A、B 都在集合内，但连线有一段跑到外面了 ✗', 'danger');
+  }
+
+  function setPointer(e) {
+    const r = setCanvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+  function hitHandle(list, px, py, rad) {
+    let best = null, bd = rad * rad;
+    for (const h of list) {
+      const d = (h.x - px) ** 2 + (h.y - py) ** 2;
+      if (d < bd) { bd = d; best = h.id; }
+    }
+    return best;
+  }
+  setCanvas.addEventListener('pointerdown', (e) => {
+    const [px, py] = setPointer(e);
+    const id = hitHandle(S.handlePts, px, py, 30);
+    if (id) { S.drag = id; setCanvas.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  setCanvas.addEventListener('pointermove', (e) => {
+    const [px, py] = setPointer(e);
+    if (!S.drag) { setCanvas.style.cursor = hitHandle(S.handlePts, px, py, 30) ? 'grab' : 'default'; return; }
+    const v = S.view; if (!v) return;
+    let [wx, wy] = setPxToWorld(v, px, py);
+    wx = clamp(wx, SET_W.x0 + 0.02, SET_W.x1 - 0.02);
+    wy = clamp(wy, SET_W.y0 + 0.02, SET_W.y1 - 0.02);
+    if (S.drag === 'a') { S.ax = wx; S.ay = wy; } else { S.bx = wx; S.by = wy; }
+    setCanvas.style.cursor = 'grabbing';
+    drawSet(); updateSetUI();
+  });
+  function endSetDrag(e) {
+    if (!S.drag) return;
+    S.drag = null; setCanvas.style.cursor = 'default';
+    try { setCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  setCanvas.addEventListener('pointerup', endSetDrag);
+  setCanvas.addEventListener('pointercancel', endSetDrag);
+
+  $('lambdaSlider').addEventListener('input', (e) => {
+    S.lambda = parseFloat(e.target.value);
+    if (dimState.set === '3d') { if (S3.inited) updateSet3D(); } else drawSet();
+    updateSetUI();
+  });
+  $('findCounterBtn').addEventListener('click', findSetCounter);
+  const resetSet = () => selectShape(S.shapeId);
+  $('setReset').addEventListener('click', resetSet);
+  $('setResetBtn').addEventListener('click', resetSet);
+
+  /* =========================================================
+   * 实验二：凸函数
+   * ========================================================= */
+  const FUNCS = {
+    quad: { name: '抛物线', formula: 'x²', dom: [-2.4, 2.4], range: [-1.2, 6.8], fn: (x) => x * x, convex: true, A: -1.7, B: 1.4, x0: 0.9, tag: 'f″ = 2 > 0' },
+    quartic: { name: '四次方', formula: 'x⁴', dom: [-1.9, 1.9], range: [-1.5, 15.5], fn: (x) => x ** 4, convex: true, A: -1.35, B: 1.15, x0: 1.2, tag: 'f″ = 12x² ≥ 0' },
+    exp: { name: '指数', formula: 'eˣ', dom: [-2.4, 1.8], range: [-1, 6.4], fn: (x) => Math.exp(x), convex: true, A: -1.8, B: 1.2, x0: 0.2, tag: 'f″ = eˣ > 0' },
+    negquad: { name: '开口向下', formula: '−x²', dom: [-2.4, 2.4], range: [-6.8, 1.2], fn: (x) => -x * x, convex: false, A: -1.7, B: 1.5, x0: 1.0, tag: 'f″ = −2 < 0' },
+    cubic: { name: '三次曲线', formula: 'x³', dom: [-1.9, 1.9], range: [-7.4, 7.4], fn: (x) => x ** 3, convex: false, A: -1.4, B: 1.5, x0: -1.0, tag: 'f″ = 6x 变号' },
+    well: { name: '双井', formula: 'x⁴−2.2x²', dom: [-1.9, 1.9], range: [-2.4, 4.6], fn: (x) => x ** 4 - 2.2 * x * x, convex: false, A: -1.55, B: 1.5, x0: 0.2, tag: 'f″ 会变负' },
+    sin: { name: '正弦', formula: 'sin x', dom: [-3.1416, 3.1416], range: [-1.65, 1.65], fn: (x) => Math.sin(x), convex: false, A: -2.3, B: 1.5, x0: 1.4, tag: 'f″ = −sin x 变号' }
+  };
+  const F = { funcId: 'quad', a: -1.7, b: 1.4, lambda: 0.5, mode: 'chord', x0: 0.9, showEpi: true, drag: null, handles: [], view: null };
+  const funcCanvas = $('funcCanvas');
+  const fctx = funcCanvas.getContext('2d');
+
+  function renderFuncGrid2D() {
+    const grid = $('funcGrid');
+    grid.innerHTML = '';
+    Object.keys(FUNCS).forEach((id) => {
+      const fn = FUNCS[id];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'func-chip'; b.dataset.func = id;
+      b.title = fn.name + '：f(x) = ' + fn.formula;
+      b.innerHTML = `<span>${fn.formula}</span><span class="f-sub">${fn.name}</span>`;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => selectFunc(id));
+      grid.appendChild(b);
+    });
+  }
+  function renderFuncGrid() { if (dimState.func === '3d') renderFuncGrid3D(); else renderFuncGrid2D(); }
+  function selectFunc(id) {
+    F.funcId = id;
+    const fn = FUNCS[id];
+    F.a = fn.A; F.b = fn.B; F.x0 = fn.x0; F.lambda = 0.5; F.drag = null;
+    $('fLambda').value = '0.5';
+    document.querySelectorAll('.func-chip').forEach((b) => {
+      const on = b.dataset.func === id;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    setTxt('funcDefTag', fn.tag);
+    drawFunc(); updateFuncUI();
+  }
+  function selectMode(mode) {
+    if (dimState.func === '3d') mode = 'chord';
+    F.mode = mode; F.drag = null;
+    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+    const isChord = mode === 'chord';
+    $('lgChord').hidden = !isChord;
+    $('lgTangent').hidden = isChord;
+    $('lambdaBlock').classList.toggle('is-disabled', !isChord);
+    $('funcHint').textContent = isChord
+      ? '拖动曲线上的 A、B 两点 · 看橙色弦是否始终压在蓝色曲线上方'
+      : '拖动曲线上的切点 x₀ · 看青色切线是否始终托在蓝色曲线下方';
+    drawFunc(); updateFuncUI();
+  }
+  function fitFunc() {
+    const r = funcCanvas.parentElement.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return false;
+    const dpr = DPR();
+    funcCanvas.width = Math.round(r.width * dpr);
+    funcCanvas.height = Math.round(r.height * dpr);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = r.width, H = r.height;
+    const pad = { l: 54, r: 22, t: 22, b: 36 };
+    const fn = FUNCS[F.funcId];
+    const [xmin, xmax] = fn.dom, [ymin, ymax] = fn.range;
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    const scale = Math.min(pw / (xmax - xmin), ph / (ymax - ymin));
+    const usedW = (xmax - xmin) * scale, usedH = (ymax - ymin) * scale;
+    const left = pad.l + (pw - usedW) / 2, top = pad.t + (ph - usedH) / 2;
+    F.view = { W, H, scale, left, top, plotW: usedW, plotH: usedH, xmin, xmax, ymin, ymax };
+    return true;
+  }
+  const fxToPx = (v, x) => v.left + (x - v.xmin) * v.scale;
+  const fyToPx = (v, y) => v.top + (v.ymax - y) * v.scale;
+  const funcPxToX = (v, px) => v.xmin + (px - v.left) / v.scale;
+
+  function niceStep(span, target) {
+    const raw = span / target;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const m = raw / pow;
+    let nice = 1;
+    if (m > 5) nice = 10; else if (m > 2) nice = 5; else if (m > 1) nice = 2;
+    return nice * pow;
+  }
+  function deriv(fn, x) { const h = 1e-4; return (fn(x + h) - fn(x - h)) / (2 * h); }
+
+  function evalChord() {
+    const fn = FUNCS[F.funcId].fn;
+    const a = F.a, b = F.b, fa = fn(a), fb = fn(b), N = 220;
+    let minGap = Infinity, minT = 0;
+    const gaps = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, x = a + (b - a) * t;
+      const g = fa + (fb - fa) * t - fn(x);
+      gaps.push({ t, g });
+      if (g < minGap) { minGap = g; minT = t; }
+    }
+    return { a, b, fa, fb, minGap, minT, gaps };
+  }
+  function evalTangent() {
+    const fn = FUNCS[F.funcId].fn;
+    const x0 = F.x0, f0 = fn(x0), k = deriv(fn, x0);
+    const [xmin, xmax] = FUNCS[F.funcId].dom, N = 260;
+    let minDiff = Infinity, minX = x0;
+    const diffs = [];
+    for (let i = 0; i <= N; i++) {
+      const x = xmin + (xmax - xmin) * i / N;
+      const d = fn(x) - (f0 + k * (x - x0));
+      diffs.push({ x, d });
+      if (d < minDiff) { minDiff = d; minX = x; }
+    }
+    return { x0, f0, k, minDiff, minX, diffs };
+  }
+
+  function drawFunc() {
+    const v = F.view; if (!v) return;
+    const ctx = fctx, W = v.W, H = v.H;
+    const fnObj = FUNCS[F.funcId];
+    const fn = fnObj.fn;
+    ctx.clearRect(0, 0, W, H);
+
+    // 坐标网格
+    const xstep = (v.xmax - v.xmin) <= 4.2 ? 1 : 1;
+    const ystep = niceStep(v.ymax - v.ymin, 6);
+    ctx.font = '500 10px JetBrains Mono, Consolas, monospace';
+    ctx.fillStyle = '#7f97b4';
+    ctx.strokeStyle = '#e6eef9'; ctx.lineWidth = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let xt = Math.ceil(v.xmin / xstep) * xstep; xt <= v.xmax + 1e-9; xt += xstep) {
+      const px = fxToPx(v, xt);
+      ctx.beginPath(); ctx.moveTo(px, v.top); ctx.lineTo(px, v.top + v.plotH); ctx.stroke();
+      ctx.fillText(String(Math.round(xt * 100) / 100), px, v.top + v.plotH + 7);
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let yt = Math.ceil(v.ymin / ystep) * ystep; yt <= v.ymax + 1e-9; yt += ystep) {
+      const py = fyToPx(v, yt);
+      ctx.beginPath(); ctx.moveTo(v.left, py); ctx.lineTo(v.left + v.plotW, py); ctx.stroke();
+      const lab = Math.abs(yt) < 1e-9 ? '0' : (Math.abs(yt) < 10 ? (Math.round(yt * 100) / 100).toString() : String(Math.round(yt)));
+      ctx.fillText(lab, v.left - 8, py);
+    }
+    // 坐标轴
+    ctx.strokeStyle = '#9fbcd9'; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    if (v.ymin <= 0 && v.ymax >= 0) { const py = fyToPx(v, 0); ctx.moveTo(v.left, py); ctx.lineTo(v.left + v.plotW, py); }
+    if (v.xmin <= 0 && v.xmax >= 0) { const px = fxToPx(v, 0); ctx.moveTo(px, v.top); ctx.lineTo(px, v.top + v.plotH); }
+    ctx.stroke();
+    ctx.fillStyle = '#7f97b4'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('x', v.left + v.plotW - 2, v.top + v.plotH - 2);
+
+    // 画布上的绘图区域裁剪
+    ctx.save();
+    ctx.beginPath(); ctx.rect(v.left, v.top, v.plotW, v.plotH); ctx.clip();
+
+    // 函数采样
+    const N = 300, curve = [];
+    for (let i = 0; i <= N; i++) {
+      const x = v.xmin + (v.xmax - v.xmin) * i / N;
+      curve.push([x, fn(x)]);
+    }
+    // 上镜图填充
+    if (F.showEpi) {
+      const grad = ctx.createLinearGradient(0, v.top, 0, v.top + v.plotH);
+      grad.addColorStop(0, 'rgba(37,99,235,.035)');
+      grad.addColorStop(1, 'rgba(37,99,235,.10)');
+      ctx.beginPath();
+      ctx.moveTo(fxToPx(v, curve[0][0]), v.top);
+      for (const [x, y] of curve) ctx.lineTo(fxToPx(v, x), fyToPx(v, y));
+      ctx.lineTo(fxToPx(v, curve[N][0]), v.top);
+      ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.fillStyle = 'rgba(74,120,170,.62)';
+      ctx.font = '500 10.5px "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('上镜图：y ≥ f(x)', v.left + v.plotW - 10, v.top + 8);
+    }
+
+    function strokeCurveBase() {
+      ctx.beginPath();
+      curve.forEach(([x, y], i) => { const px = fxToPx(v, x), py = fyToPx(v, y); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    strokeCurveBase();
+
+    const tol = (v.ymax - v.ymin) * 0.003;
+    F.handles = [];
+
+    if (F.mode === 'chord') {
+      const res = evalChord();
+      const axP = fxToPx(v, F.a), ayP = fyToPx(v, res.fa);
+      const bxP = fxToPx(v, F.b), byP = fyToPx(v, res.fb);
+      // 弦
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(axP, ayP); ctx.lineTo(bxP, byP); ctx.stroke();
+      // 弦低于曲线的区段标红
+      let i = 0;
+      while (i < res.gaps.length) {
+        if (res.gaps[i].g >= -tol) { i++; continue; }
+        let j = i;
+        while (j + 1 < res.gaps.length && res.gaps[j + 1].g < -tol) j++;
+        ctx.beginPath();
+        for (let k = i; k <= j; k++) {
+          const t = res.gaps[k].t;
+          const px = fxToPx(v, F.a + (F.b - F.a) * t);
+          const py = fyToPx(v, res.fa + (res.fb - res.fa) * t);
+          if (k === i) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = 'rgba(225,29,72,.18)'; ctx.lineWidth = 10; ctx.stroke();
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4.4; ctx.stroke();
+        i = j + 1;
+      }
+
+      // 插值点 P
+      const lam = F.lambda, w1 = 1 - lam;
+      const xl = w1 * F.a + lam * F.b;
+      const yc = res.fa * w1 + res.fb * lam;
+      const yf = fn(xl);
+      const gap = yc - yf;
+      const px = fxToPx(v, xl), pyC = fyToPx(v, yc), pyF = fyToPx(v, yf);
+      ctx.save();
+      ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+      ctx.strokeStyle = gap >= -tol ? '#0f8a5f' : '#e11d48';
+      ctx.beginPath(); ctx.moveTo(px, pyC); ctx.lineTo(px, pyF); ctx.stroke();
+      ctx.restore();
+      // 曲线上的点与弦上的点
+      ctx.beginPath(); ctx.arc(px, pyF, 4.8, 0, Math.PI * 2); ctx.fillStyle = '#2563eb'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, pyC, 5.2, 0, Math.PI * 2); ctx.fillStyle = gap >= -tol ? '#ff5a1f' : '#e11d48'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      // 差值标签
+      const label = (gap >= 0 ? '弦 − f = +' : '弦 − f = −') + Math.abs(gap).toFixed(2);
+      ctx.font = '700 10.5px JetBrains Mono, Consolas, monospace';
+      const tw = ctx.measureText(label).width + 14;
+      let lx = px + 12; if (lx + tw > v.left + v.plotW - 4) lx = px - 12 - tw;
+      const ly = clamp((pyC + pyF) / 2 - 9, v.top + 6, v.top + v.plotH - 24);
+      roundRectCtx(ctx, lx, ly, tw, 18, 7);
+      ctx.fillStyle = gap >= -tol ? '#0f5c46' : '#9f1239'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx + tw / 2, ly + 9.5);
+
+      // 端点 A / B
+      F.handles = [{ id: 'a', x: axP, y: ayP }, { id: 'b', x: bxP, y: byP }];
+      drawFuncHandle(ctx, axP, ayP, '#2563eb', 'A', -1);
+      drawFuncHandle(ctx, bxP, byP, '#ff5a1f', 'B', 1);
+    } else {
+      const res = evalTangent();
+      const f0 = res.f0, k = res.k, x0 = res.x0;
+      // 切线（延伸到定义域两端，裁剪由 clip 处理）
+      const yL = f0 + k * (v.xmin - x0), yR = f0 + k * (v.xmax - x0);
+      ctx.strokeStyle = '#0f8aa3'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(fxToPx(v, v.xmin), fyToPx(v, yL)); ctx.lineTo(fxToPx(v, v.xmax), fyToPx(v, yR)); ctx.stroke();
+
+      // 曲线低于切线的区段标红（说明这条切线穿到了曲线上方）
+      let i = 0;
+      while (i < res.diffs.length) {
+        if (res.diffs[i].d >= -tol) { i++; continue; }
+        let j = i;
+        while (j + 1 < res.diffs.length && res.diffs[j + 1].d < -tol) j++;
+        ctx.beginPath();
+        for (let m = i; m <= j; m++) {
+          const px = fxToPx(v, res.diffs[m].x), py = fyToPx(v, fn(res.diffs[m].x));
+          if (m === i) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = 'rgba(225,29,72,.18)'; ctx.lineWidth = 10; ctx.stroke();
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4.2; ctx.stroke();
+        i = j + 1;
+      }
+
+      const px = fxToPx(v, x0), py = fyToPx(v, f0);
+      F.handles = [{ id: 't', x: px, y: py }];
+      // 切点
+      ctx.save();
+      ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(15,138,163,.35)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 7.6, 0, Math.PI * 2); ctx.fillStyle = '#0f8aa3'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.restore();
+      // 标签
+      ctx.font = '700 11px JetBrains Mono, Consolas, monospace';
+      const lab = 'x₀';
+      const tw = 26; let lx = px - 13, ly = py - 34;
+      if (ly < v.top + 4) ly = py + 16;
+      roundRectCtx(ctx, lx, ly, tw, 18, 6); ctx.fillStyle = '#0f2138'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, lx + tw / 2, ly + 9.5);
+
+      // 最小间隙标注
+      const minXp = fxToPx(v, res.minX);
+      const minFp = fyToPx(v, fn(res.minX));
+      const minTp = fyToPx(v, f0 + k * (res.minX - x0));
+      const label = (res.minDiff >= 0 ? 'f − 切线 ≥ 0 ✓' : '最小间隙 ' + res.minDiff.toFixed(2));
+      ctx.font = '700 10.5px "Noto Sans SC", sans-serif';
+      const w2 = ctx.measureText(label).width + 14;
+      let lx2 = clamp(minXp + 10, v.left + 6, v.left + v.plotW - w2 - 6);
+      const ly2 = clamp(Math.min(minFp, minTp) - 26, v.top + 24, v.top + v.plotH - 22);
+      roundRectCtx(ctx, lx2, ly2, w2, 18, 7);
+      ctx.fillStyle = res.minDiff >= -tol ? '#0f5c46' : '#9f1239'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx2 + w2 / 2, ly2 + 9.5);
+    }
+    ctx.restore();
+  }
+  function roundRectCtx(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function drawFuncHandle(ctx, px, py, color, label, dir) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(15,40,80,.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.lineWidth = 2.8; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.globalAlpha = 0.28; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+    roundRectCtx(ctx, px - 9 + dir * 15, py - 33, 18, 17, 6); ctx.fillStyle = '#0f2138'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 11px JetBrains Mono, Consolas, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, px + dir * 15, py - 24);
+  }
+
+  function updateFuncUI() {
+    const fo = FUNCS[F.funcId], fn = fo.fn;
+    const rangeSpan = fo.range[1] - fo.range[0];
+    const tol = rangeSpan * 0.003;
+    const badge = $('funcBadge'), pill = $('funcStatus'), verdict = $('funcVerdict');
+    verdict.className = 'note-box';
+    const l1 = $('mL1'), l2 = $('mL2'), l3 = $('mL3'), v1 = $('mV1'), v2 = $('mV2'), v3 = $('mV3');
+    v1.className = 'metric-val'; v2.className = 'metric-val'; v3.className = 'metric-val';
+    setTxt('fLambdaOut', F.lambda.toFixed(2));
+    $('fLambda').style.setProperty('--p', (F.lambda * 100).toFixed(1) + '%');
+
+    if (F.mode === 'chord') {
+      const res = evalChord();
+      const w1 = 1 - F.lambda, lam = F.lambda;
+      const xl = w1 * F.a + lam * F.b;
+      const yf = fn(xl), yc = res.fa * w1 + res.fb * lam, gap = yc - yf;
+      l1.innerHTML = 'f(x<sub>λ</sub>) 函数值';
+      l2.innerHTML = '弦上插值';
+      l3.innerHTML = 'P 点：弦 − 函数值';
+      setTxt('mV1', fmt(yf, 3)); setTxt('mV2', fmt(yc, 3));
+      setTxt('mV3', (gap >= 0 ? '+' : '−') + Math.abs(gap).toFixed(3));
+      v3.classList.add(gap >= -tol ? 'pos' : 'neg');
+      setTxt('fLambdaFormula', `x_λ = ${w1.toFixed(2)}·(${fmt(F.a)}) + ${lam.toFixed(2)}·(${fmt(F.b)}) = ${fmt(xl)}`);
+      if (fo.convex) {
+        badge.textContent = '弦在曲线上方 ✓'; badge.className = 'stage-badge ok';
+        pill.textContent = '凸函数 ✓'; pill.className = 'status-pill ok';
+        verdict.classList.add('ok');
+        verdict.textContent = `对任意两点，橙色弦都压在蓝色曲线上方（或重合）：f(λa+(1−λ)b) ≤ λf(a)+(1−λ)f(b)。最小间隙 ${res.minGap.toFixed(3)} ≥ 0，拖动 A、B 再验证。`;
+      } else if (res.minGap >= -tol) {
+        badge.textContent = '这对点没找到反例'; badge.className = 'stage-badge warn';
+        pill.textContent = '这对点合规'; pill.className = 'status-pill warn';
+        verdict.classList.add('warn');
+        verdict.textContent = '这一对点之间的弦还在曲线上方，但凸函数要求任意两点都成立。把 A、B 拉远一些，或点「自动找反例」。';
+      } else {
+        badge.textContent = '弦落到曲线下方 ✗'; badge.className = 'stage-badge danger';
+        pill.textContent = '不是凸函数 ✗'; pill.className = 'status-pill danger';
+        verdict.classList.add('danger');
+        verdict.textContent = `红色那段弦跑到了曲线下方：存在 λ 使 f(λa+(1−λ)b) > λf(a)+(1−λ)f(b)（最小间隙 ${res.minGap.toFixed(3)} < 0），所以 f 不是凸函数。`;
+      }
+    } else {
+      const res = evalTangent();
+      l1.innerHTML = '切点 x<sub>0</sub>';
+      l2.innerHTML = '切线斜率 f′(x<sub>0</sub>)';
+      l3.innerHTML = '曲线 − 切线（最小值）';
+      setTxt('mV1', fmt(res.x0, 3)); setTxt('mV2', fmt(res.k, 3));
+      setTxt('mV3', (res.minDiff >= 0 ? '+' : '−') + Math.abs(res.minDiff).toFixed(3));
+      v3.classList.add(res.minDiff >= -tol ? 'pos' : 'neg');
+      if (fo.convex) {
+        badge.textContent = '切线托在曲线下方 ✓'; badge.className = 'stage-badge ok';
+        pill.textContent = '凸函数 ✓'; pill.className = 'status-pill ok';
+        verdict.classList.add('ok');
+        verdict.textContent = `一阶条件：凸函数的切线永远在曲线下方，f(y) ≥ f(x₀) + f′(x₀)(y − x₀)。这条切线的最小间隙是 ${res.minDiff.toFixed(3)} ≥ 0。`;
+      } else if (res.minDiff >= -tol) {
+        badge.textContent = '这条切线没穿帮'; badge.className = 'stage-badge warn';
+        pill.textContent = '这条切线合规'; pill.className = 'status-pill warn';
+        verdict.classList.add('warn');
+        verdict.textContent = '这条切线恰好托在曲线下方，但凸函数要求每一点的切线都支撑整条曲线。拖动切点 x₀，或点「自动找反例」。';
+      } else {
+        badge.textContent = '切线穿到了曲线上方 ✗'; badge.className = 'stage-badge danger';
+        pill.textContent = '不是凸函数 ✗'; pill.className = 'status-pill danger';
+        verdict.classList.add('danger');
+        verdict.textContent = `红色那段曲线落到了切线下方（最小间隙 ${res.minDiff.toFixed(3)} < 0）：存在 y 使 f(y) < f(x₀) + f′(x₀)(y − x₀)，违反凸函数的一阶条件。`;
+      }
+    }
+  }
+
+  function findFuncCounter() {
+    const fo = FUNCS[F.funcId], fn = fo.fn;
+    const [xmin, xmax] = fo.dom, rangeSpan = fo.range[1] - fo.range[0];
+    const tol = rangeSpan * 0.003;
+    if (fo.convex) {
+      showToast($('funcToast'), 'funcToastText', F.mode === 'chord'
+        ? `${fo.name}是凸函数：所有弦都在曲线上方，找不到反例 ✓`
+        : `${fo.name}是凸函数：所有切线都托在曲线下方，找不到反例 ✓`, 'success');
+      return;
+    }
+    if (F.mode === 'chord') {
+      const M = 56, xs = [];
+      for (let i = 0; i <= M; i++) xs.push(xmin + (xmax - xmin) * i / M);
+      let best = { g: Infinity, a: 0, b: 1, lam: 0.5 };
+      const K = 40;
+      for (let i = 0; i < M; i++) {
+        for (let j = i + 1; j <= M; j++) {
+          const a = xs[i], b = xs[j], fa = fn(a), fb = fn(b);
+          for (let k = 1; k < K; k++) {
+            const t = k / K, x = a + (b - a) * t;
+            const g = fa + (fb - fa) * t - fn(x);
+            if (g < best.g) best = { g, a, b, lam: t };
+          }
+        }
+      }
+      if (best.g >= -tol) { showToast($('funcToast'), 'funcToastText', '没有找到明显反例，换个函数或拖动试试', 'info'); return; }
+      F.a = best.a; F.b = best.b; F.lambda = best.lam;
+      $('fLambda').value = String(best.lam.toFixed(2));
+    } else {
+      const M = 90; let best = { d: Infinity, x0: 0 };
+      for (let i = 0; i <= M; i++) {
+        const x0 = xmin + (xmax - xmin) * i / M;
+        const f0 = fn(x0), k = deriv(fn, x0);
+        for (let j = 0; j <= 60; j++) {
+          const x = xmin + (xmax - xmin) * j / 60;
+          const d = fn(x) - (f0 + k * (x - x0));
+          if (d < best.d) best = { d, x0 };
+        }
+      }
+      if (best.d >= -tol) { showToast($('funcToast'), 'funcToastText', '没有找到切线穿帮的位置，换个函数或拖动切点试试', 'info'); return; }
+      F.x0 = best.x0;
+    }
+    drawFunc(); updateFuncUI();
+    showToast($('funcToast'), 'funcToastText', F.mode === 'chord'
+      ? '找到反例：弦有一段落到了曲线下方 ✗'
+      : '找到反例：切线有一段穿到了曲线上方 ✗', 'danger');
+  }
+
+  function fPointer(e) {
+    const r = funcCanvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+  funcCanvas.addEventListener('pointerdown', (e) => {
+    const [px, py] = fPointer(e);
+    const id = hitHandle(F.handles, px, py, 30);
+    if (id) { F.drag = id; funcCanvas.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  funcCanvas.addEventListener('pointermove', (e) => {
+    const [px, py] = fPointer(e);
+    if (!F.drag) { funcCanvas.style.cursor = hitHandle(F.handles, px, py, 30) ? 'grab' : 'default'; return; }
+    const v = F.view; if (!v) return;
+    const x = clamp(funcPxToX(v, px), v.xmin, v.xmax);
+    if (F.drag === 'a') F.a = x; else if (F.drag === 'b') F.b = x; else F.x0 = x;
+    funcCanvas.style.cursor = 'grabbing';
+    drawFunc(); updateFuncUI();
+  });
+  function endFuncDrag(e) {
+    if (!F.drag) return;
+    F.drag = null; funcCanvas.style.cursor = 'default';
+    try { funcCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  funcCanvas.addEventListener('pointerup', endFuncDrag);
+  funcCanvas.addEventListener('pointercancel', endFuncDrag);
+
+  $('fLambda').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    if (activeTab === 'func' && dimState.func === '3d') {
+      F3.lambda = val;
+      if (F3.inited) { updateFunc3D(); updateFunc3DUI(); }
+    } else {
+      F.lambda = val; drawFunc(); updateFuncUI();
+    }
+  });
+  $('findFuncBtn').addEventListener('click', () => {
+    if (dimState.func === '3d') findFunc3DCounter(); else findFuncCounter();
+  });
+  document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => selectMode(b.dataset.mode)));
+  $('tglEpi').addEventListener('change', (e) => {
+    F.showEpi = e.target.checked;
+    $('lgEpi').hidden = !F.showEpi;
+    drawFunc();
+  });
+  const resetFunc = () => { if (dimState.func === '3d') selectFunc3D(F3.funcId); else selectFunc(F.funcId); };
+  $('funcReset').addEventListener('click', resetFunc);
+  $('funcResetBtn').addEventListener('click', resetFunc);
+
+  /* =========================================================
+   * 三维模块：凸集（空间集合体 + 截面连线） & 凸函数（曲面 + 空间弦）
+   * ========================================================= */
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function makeLabelSprite(text, bg) {
+    const c = document.createElement('canvas'); c.width = 96; c.height = 64;
+    const g = c.getContext('2d');
+    rr(g, 14, 10, 68, 42, 13); g.fillStyle = bg || '#0f2138'; g.fill();
+    g.fillStyle = '#fff'; g.font = '700 27px JetBrains Mono, Consolas, monospace';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 48, 32);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+    spr.scale.set(0.29, 0.19, 1); spr.renderOrder = 30;
+    return spr;
+  }
+  function disposeGroup(group) {
+    while (group.children.length) {
+      const ch = group.children.pop();
+      if (ch.children && ch.children.length) disposeGroup(ch);
+      if (ch.geometry) ch.geometry.dispose();
+      if (ch.material) {
+        if (ch.material.map) ch.material.map.dispose();
+        if (Array.isArray(ch.material)) ch.material.forEach((m) => m.dispose()); else ch.material.dispose();
+      }
+    }
+  }
+  function addLine2(group, pts3, color, widthPx, resW, resH, opacity) {
+    if (pts3.length < 2) return;
+    const flat = [];
+    for (const p of pts3) flat.push(p[0], p[1], p[2]);
+    const geo = new LineGeometry(); geo.setPositions(flat);
+    const mat = new LineMaterial({ color, linewidth: widthPx, transparent: true, opacity: opacity === undefined ? 1 : opacity, depthTest: false, depthWrite: false, toneMapped: false });
+    mat.resolution.set(resW, resH);
+    const line = new Line2(geo, mat); line.computeLineDistances(); line.renderOrder = 14;
+    group.add(line);
+  }
+  function makeDot3D(color, label) {
+    const g = new THREE.Group();
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.092, 18, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthTest: false, depthWrite: false }));
+    halo.renderOrder = 20; g.add(halo);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.064, 22, 16), new THREE.MeshBasicMaterial({ color, toneMapped: false, depthTest: false, depthWrite: false }));
+    core.renderOrder = 21; g.add(core);
+    const spr = makeLabelSprite(label, '#0f2138'); spr.position.set(0, 0.17, 0); g.add(spr);
+    return { group: g, core };
+  }
+  function screenOf3D(pos, cam, W, H) {
+    const v = new THREE.Vector3().copy(pos).project(cam);
+    return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, z: v.z };
+  }
+
+  /* ---------- 3D 凸集 ---------- */
+  const S3 = { inited: false, W: 1, H: 1, drag: null };
+
+  function shapeFromVerts(verts) {
+    const s = new THREE.Shape();
+    verts.forEach((p, i) => { if (i === 0) s.moveTo(p[0], p[1]); else s.lineTo(p[0], p[1]); });
+    s.closePath(); return s;
+  }
+  function crescentShape() {
+    const c1x = -0.16, c1y = 0, r1 = 0.82, c2x = 0.3, c2y = 0.02, r2 = 0.72;
+    const dx = c2x - c1x, dy = c2y - c1y, d = Math.hypot(dx, dy), alpha = Math.atan2(dy, dx);
+    const beta = Math.acos((d * d + r1 * r1 - r2 * r2) / (2 * d * r1));
+    const t1 = alpha + beta, t2 = alpha - beta;
+    const pts = [];
+    const N1 = 44, end = t2 + Math.PI * 2;
+    for (let i = 0; i <= N1; i++) { const th = t1 + (end - t1) * i / N1; pts.push([c1x + r1 * Math.cos(th), c1y + r1 * Math.sin(th)]); }
+    const gamma = Math.acos((d * d + r2 * r2 - r1 * r1) / (2 * d * r2));
+    const phi = Math.atan2(-dy, -dx);
+    const s1 = phi + gamma, s2 = phi - gamma, N2 = 36;
+    for (let i = 1; i < N2; i++) { const th = s1 + (s2 - s1) * i / N2; pts.push([c2x + r2 * Math.cos(th), c2y + r2 * Math.sin(th)]); }
+    return shapeFromVerts(pts);
+  }
+
+  function buildSet3DMesh() {
+    if (!S3.inited) return;
+    if (S3.mesh) { S3.group.remove(S3.mesh); S3.mesh.geometry.dispose(); S3.mesh.material.dispose(); S3.mesh = null; }
+    if (S3.edges) { S3.group.remove(S3.edges); S3.edges.geometry.dispose(); S3.edges.material.dispose(); S3.edges = null; }
+    const sh = SHAPES[S.shapeId];
+    let geo;
+    if (sh.kind === 'disk') {
+      geo = new THREE.SphereGeometry(sh.r, 44, 30);
+    } else if (sh.kind === 'ellipse') {
+      geo = new THREE.SphereGeometry(1, 44, 28); geo.scale(sh.rx, sh.ry, sh.ry); geo.computeVertexNormals();
+    } else if (sh.kind === 'annulus') {
+      geo = new THREE.TorusGeometry((sh.rIn + sh.rOut) / 2, (sh.rOut - sh.rIn) / 2, 24, 68);
+      geo.rotateX(Math.PI / 2);
+    } else {
+      const shape2d = sh.kind === 'crescent' ? crescentShape() : shapeFromVerts(sh.verts);
+      const depth = 1.15;
+      geo = new THREE.ExtrudeGeometry(shape2d, { depth, bevelEnabled: false, curveSegments: 24, steps: 1 });
+      geo.translate(0, 0, -depth / 2);
+      geo.rotateX(Math.PI / 2);
+      geo.computeVertexNormals();
+    }
+    const mat = new THREE.MeshPhysicalMaterial({ color: 0x7cc7e8, roughness: 0.3, metalness: 0.02, clearcoat: 0.5, clearcoatRoughness: 0.32, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 1; S3.group.add(mesh); S3.mesh = mesh;
+    let edges;
+    if (sh.kind === 'disk' || sh.kind === 'ellipse') {
+      edges = new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.LineBasicMaterial({ color: 0x2b86b5, transparent: true, opacity: 0.11, depthWrite: false }));
+    } else {
+      edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), new THREE.LineBasicMaterial({ color: 0x1e7fab, transparent: true, opacity: 0.55, depthWrite: false }));
+    }
+    edges.renderOrder = 2; S3.group.add(edges); S3.edges = edges;
+  }
+
+  function updateSet3D() {
+    if (!S3.inited) return;
+    const y = 0, sh = SHAPES[S.shapeId];
+    S3.dotA.group.position.set(S.ax, y, S.ay);
+    S3.dotB.group.position.set(S.bx, y, S.by);
+    const lam = S.lambda, w1 = 1 - lam;
+    const px = w1 * S.ax + lam * S.bx, pz = w1 * S.ay + lam * S.by;
+    const pIn = sh.inside(px, pz);
+    S3.dotP.group.position.set(px, y, pz);
+    S3.dotP.core.material.color.set(pIn ? 0x7c3aed : 0xe11d48);
+    disposeGroup(S3.lineGroup);
+    const N = 150, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, x = S.ax + (S.bx - S.ax) * t, z = S.ay + (S.by - S.ay) * t;
+      pts.push({ x, z, ins: sh.inside(x, z) });
+    }
+    let i = 0;
+    while (i < pts.length) {
+      const ins = pts[i].ins; let j = i + 1;
+      while (j < pts.length && pts[j].ins === ins) j++;
+      const s0 = Math.max(0, i - 1), e0 = Math.min(pts.length - 1, j), chunk = [];
+      for (let k = s0; k <= e0; k++) chunk.push([pts[k].x, 0.004, pts[k].z]);
+      addLine2(S3.lineGroup, chunk, ins ? 0x16a34a : 0xe11d48, ins ? 4 : 5.5, S3.W, S3.H, 1);
+      i = j;
+    }
+  }
+
+  function resizeSet3D() {
+    if (!S3.inited) return;
+    const r = $('set3DCanvas').parentElement.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    S3.W = r.width; S3.H = r.height;
+    S3.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    S3.renderer.setSize(r.width, r.height, false);
+    S3.camera.aspect = r.width / r.height; S3.camera.updateProjectionMatrix();
+    S3.lineGroup.children.forEach((l) => { if (l.material && l.material.resolution) l.material.resolution.set(r.width, r.height); });
+  }
+
+  function initSet3D() {
+    if (S3.inited) return;
+    const canvas = $('set3DCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+    S3.renderer = renderer;
+    const scene = new THREE.Scene(); S3.scene = scene;
+    const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 60); cam.position.set(2.75, 2.15, 3.35); S3.camera = cam;
+    const ctr = new OrbitControls(cam, canvas);
+    ctr.enableDamping = true; ctr.dampingFactor = 0.08; ctr.enablePan = false; ctr.minDistance = 2.2; ctr.maxDistance = 8.5;
+    ctr.target.set(0, 0, 0); ctr.maxPolarAngle = Math.PI * 0.495; ctr.update(); S3.controls = ctr;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe3f7, 1.15));
+    const dl = new THREE.DirectionalLight(0xffffff, 2.0); dl.position.set(4, 7, 5); scene.add(dl);
+    const dl2 = new THREE.DirectionalLight(0xbcd9ff, 0.7); dl2.position.set(-5, 4, -4); scene.add(dl2);
+    const grid = new THREE.GridHelper(3.8, 14, 0xbcd6ee, 0xd9e8f6);
+    grid.position.y = -0.86; grid.material.transparent = true; grid.material.opacity = 0.55; grid.material.depthWrite = false; scene.add(grid);
+    S3.group = new THREE.Group(); scene.add(S3.group);
+    S3.lineGroup = new THREE.Group(); scene.add(S3.lineGroup);
+    S3.dotA = makeDot3D(0x2563eb, 'A'); S3.dotB = makeDot3D(0xff5a1f, 'B'); S3.dotP = makeDot3D(0x7c3aed, 'P');
+    scene.add(S3.dotA.group, S3.dotB.group, S3.dotP.group);
+    S3.raycaster = new THREE.Raycaster();
+    S3.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    S3.inited = true;
+    canvas.addEventListener('pointerdown', onSet3DDown, true);
+    canvas.addEventListener('pointermove', onSet3DMove);
+    canvas.addEventListener('pointerup', onSet3DUp);
+    canvas.addEventListener('pointercancel', onSet3DUp);
+  }
+  function set3DPointer(e) {
+    const r = $('set3DCanvas').getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+  function hitSet3DHandle(px, py) {
+    let best = null, bd = 34 * 34;
+    for (const [id, dot] of [['a', S3.dotA], ['b', S3.dotB]]) {
+      const s = screenOf3D(dot.group.position, S3.camera, S3.W, S3.H);
+      const d = (s.x - px) ** 2 + (s.y - py) ** 2;
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  }
+  function onSet3DDown(e) {
+    if (!S3.inited || dimState.set !== '3d') return;
+    const [px, py] = set3DPointer(e);
+    const id = hitSet3DHandle(px, py);
+    if (id) {
+      S3.drag = id; S3.controls.enabled = false;
+      try { $('set3DCanvas').setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    }
+  }
+  function onSet3DMove(e) {
+    if (!S3.inited || dimState.set !== '3d') return;
+    const canvas = $('set3DCanvas');
+    const [px, py] = set3DPointer(e);
+    if (!S3.drag) { canvas.style.cursor = hitSet3DHandle(px, py) ? 'grab' : 'default'; return; }
+    const ndc = new THREE.Vector2((px / S3.W) * 2 - 1, -(py / S3.H) * 2 + 1);
+    S3.raycaster.setFromCamera(ndc, S3.camera);
+    const target = new THREE.Vector3();
+    if (S3.raycaster.ray.intersectPlane(S3.plane, target)) {
+      const wx = clamp(target.x, SET_W.x0 + 0.02, SET_W.x1 - 0.02);
+      const wz = clamp(target.z, SET_W.y0 + 0.02, SET_W.y1 - 0.02);
+      if (S3.drag === 'a') { S.ax = wx; S.ay = wz; } else { S.bx = wx; S.by = wz; }
+      updateSet3D(); updateSetUI();
+    }
+  }
+  function onSet3DUp(e) {
+    if (!S3.drag) return;
+    S3.drag = null;
+    if (S3.controls) S3.controls.enabled = true;
+    try { $('set3DCanvas').releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+
+  function setSetDim(dim) {
+    if (dimState.set === dim) return;
+    dimState.set = dim;
+    const is3d = dim === '3d';
+    document.querySelectorAll('#setDimSwitch .dim-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.dim === dim));
+    $('setCanvas').hidden = is3d;
+    $('set3DCanvas').hidden = !is3d;
+    setTxt('setHint', is3d
+      ? '拖动旋转视角 · 拖动 A、B 两点在集合中间截面上移动 · 滚轮缩放'
+      : '拖动 A、B 两点 · 连线是绿色说明还在集合里，变红说明跑出去了');
+    if (is3d) {
+      initSet3D();
+      resizeSet3D();
+      buildShapeGrid();
+      selectShape(S.shapeId);
+      showToast($('setToast'), 'setToastText', '已切到 3D 空间：集合体用中间水平截面做连线检验，A、B 可以拖动', 'info');
+    } else {
+      buildShapeGrid();
+      selectShape(S.shapeId);
+      if (fitSet()) drawSet();
+      updateSetUI();
+    }
+  }
+
+  /* ---------- 3D 凸函数 ---------- */
+  const FUNCS3D = {
+    bowl: { name: '碗', formula: 'x² + y²', domX: [-2, 2], domZ: [-2, 2], fn: (x, y) => x * x + y * y, convex: true, A: [-1.5, -0.6], B: [1.4, 0.9] },
+    valley: { name: '狭谷', formula: '0.4x² + 2.4y²', domX: [-2, 2], domZ: [-2, 2], fn: (x, y) => 0.4 * x * x + 2.4 * y * y, convex: true, A: [-1.6, 0.8], B: [1.4, -0.7] },
+    quartic: { name: '平底碗', formula: 'x⁴ + y⁴', domX: [-1.8, 1.8], domZ: [-1.8, 1.8], fn: (x, y) => x ** 4 + y ** 4, convex: true, A: [-1.3, 0.9], B: [1.2, -1.0] },
+    saddle: { name: '马鞍', formula: 'x² − y²', domX: [-2, 2], domZ: [-2, 2], fn: (x, y) => x * x - y * y, convex: false, A: [0, -1.5], B: [0, 1.5] },
+    wells: { name: '双井', formula: 'x⁴−2.2x²+y²', domX: [-1.9, 1.9], domZ: [-1.6, 1.6], fn: (x, y) => x ** 4 - 2.2 * x * x + y * y, convex: false, A: [-1.3, 0.2], B: [1.3, -0.2] },
+    banana: { name: '香蕉谷', formula: '香蕉谷', sub: 'Rosenbrock', domX: [-1.6, 1.6], domZ: [-0.6, 2.0], fn: (x, y) => 0.3 * ((1 - x) * (1 - x) + 4 * (y - x * x) * (y - x * x)), convex: false, A: [-0.8, 1.2], B: [1.2, 0.2] }
+  };
+  const F3 = { funcId: 'bowl', ax: -1.5, az: -0.6, bx: 1.4, bz: 0.9, lambda: 0.5, drag: null, inited: false, W: 1, H: 1, groundY: -0.92, yBase: -0.84, yRange: 1.92, m: null };
+
+  function f3x(x) { return (x - F3.m.cx) * F3.m.sxz; }
+  function f3z(z) { return (z - F3.m.cz) * F3.m.sxz; }
+  function f3y(v) { return F3.yBase + ((v - F3.m.fmin) / ((F3.m.fmax - F3.m.fmin) || 1)) * F3.yRange; }
+
+  function makePin3D(color, label) {
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthTest: false, depthWrite: false });
+    const coreMat = new THREE.MeshBasicMaterial({ color, toneMapped: false, depthTest: false, depthWrite: false });
+    const baseHalo = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 14), haloMat); baseHalo.renderOrder = 21;
+    const base = new THREE.Mesh(new THREE.SphereGeometry(0.072, 20, 16), coreMat); base.renderOrder = 22;
+    const topHalo = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 14), haloMat.clone()); topHalo.renderOrder = 23;
+    const top = new THREE.Mesh(new THREE.SphereGeometry(0.074, 20, 16), coreMat.clone()); top.renderOrder = 24;
+    const stem = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, toneMapped: false })); stem.renderOrder = 20;
+    const lab = makeLabelSprite(label, '#0f2138');
+    return { baseHalo, base, topHalo, top, stem, label: lab };
+  }
+  function addPin3D(scene, pin) { scene.add(pin.baseHalo, pin.base, pin.topHalo, pin.top, pin.stem, pin.label); }
+  function placePin3D(pin, x, z, fn) {
+    const wx = f3x(x), wz = f3z(z), wy = f3y(fn(x, z));
+    pin.baseHalo.position.set(wx, F3.groundY, wz);
+    pin.base.position.set(wx, F3.groundY, wz);
+    pin.topHalo.position.set(wx, wy, wz);
+    pin.top.position.set(wx, wy, wz);
+    pin.stem.geometry.setFromPoints([new THREE.Vector3(wx, F3.groundY, wz), new THREE.Vector3(wx, wy, wz)]);
+    pin.label.position.set(wx, wy + 0.19, wz);
+  }
+
+  function buildFunc3DSurface() {
+    if (!F3.inited) return;
+    if (F3.mesh) { F3.surfaceGroup.remove(F3.mesh); F3.mesh.geometry.dispose(); F3.mesh.material.dispose(); F3.mesh = null; }
+    if (F3.wire) { F3.surfaceGroup.remove(F3.wire); F3.wire.geometry.dispose(); F3.wire.material.dispose(); F3.wire = null; }
+    const fo = FUNCS3D[F3.funcId], fn = fo.fn;
+    const [x0, x1] = fo.domX, [z0, z1] = fo.domZ;
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, halfX = (x1 - x0) / 2, halfZ = (z1 - z0) / 2;
+    const maxHalf = Math.max(halfX, halfZ), sxz = 1.42 / maxHalf;
+    const shx = halfX * sxz, shz = halfZ * sxz;
+    let fmin = Infinity, fmax = -Infinity;
+    for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) {
+      const v = fn(x0 + (x1 - x0) * i / 40, z0 + (z1 - z0) * j / 40);
+      if (v < fmin) fmin = v; if (v > fmax) fmax = v;
+    }
+    F3.m = { cx, cz, sxz, shx, shz, fmin, fmax };
+    const segX = 64, segZ = 64;
+    const geo = new THREE.PlaneGeometry(shx * 2, shz * 2, segX, segZ);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position; const colors = new Float32Array(pos.count * 3);
+    const cLow = new THREE.Color('#e3f8fd'), cMid = new THREE.Color('#8bdbee'), cHigh = new THREE.Color('#27a6c8');
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i), pz = pos.getZ(i);
+      const xw = cx + px / sxz, zw = cz + pz / sxz;
+      const v = fn(xw, zw);
+      const yn = f3y(v);
+      pos.setY(i, yn);
+      const tt = clamp((yn - F3.yBase) / F3.yRange, 0, 1);
+      const col = tt < 0.5 ? cLow.clone().lerp(cMid, tt * 2) : cMid.clone().lerp(cHigh, (tt - 0.5) * 2);
+      colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.02, clearcoat: 0.16, clearcoatRoughness: 0.5, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 1; F3.surfaceGroup.add(mesh); F3.mesh = mesh;
+    // 网格线
+    const wpts = [], cols = segX + 1;
+    const getP = (idx) => [pos.getX(idx), pos.getY(idx) + 0.006, pos.getZ(idx)];
+    for (let j = 0; j <= segZ; j += 4) for (let i = 0; i < segX; i++) { const a = j * cols + i, b = a + 1; wpts.push(...getP(a), ...getP(b)); }
+    for (let i = 0; i <= segX; i += 4) for (let j = 0; j < segZ; j++) { const a = j * cols + i, b = a + cols; wpts.push(...getP(a), ...getP(b)); }
+    const wgeo = new THREE.BufferGeometry(); wgeo.setAttribute('position', new THREE.Float32BufferAttribute(wpts, 3));
+    const wire = new THREE.LineSegments(wgeo, new THREE.LineBasicMaterial({ color: 0x1b7f9e, transparent: true, opacity: 0.28, depthWrite: false, toneMapped: false }));
+    wire.renderOrder = 2; F3.surfaceGroup.add(wire); F3.wire = wire;
+  }
+
+  function evalFunc3D() {
+    const fo = FUNCS3D[F3.funcId], fn = fo.fn;
+    const fa = fn(F3.ax, F3.az), fb = fn(F3.bx, F3.bz);
+    const N = 200, tol = (F3.m.fmax - F3.m.fmin) * 0.004;
+    let minGap = Infinity;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const g = fa + (fb - fa) * t - fn(F3.ax + (F3.bx - F3.ax) * t, F3.az + (F3.bz - F3.az) * t);
+      if (g < minGap) minGap = g;
+    }
+    return { fa, fb, tol, minGap };
+  }
+
+  function updateFunc3D() {
+    if (!F3.inited || !F3.m) return;
+    const fo = FUNCS3D[F3.funcId], fn = fo.fn, m = F3.m;
+    const { fa, fb, tol } = evalFunc3D();
+    placePin3D(F3.pins.a, F3.ax, F3.az, fn);
+    placePin3D(F3.pins.b, F3.bx, F3.bz, fn);
+    disposeGroup(F3.chordGroup);
+    // 空间弦：按弦在曲面上方/下方分段着色
+    const N = 150, samples = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const xw = F3.ax + (F3.bx - F3.ax) * t, zw = F3.az + (F3.bz - F3.az) * t;
+      const cv = fa + (fb - fa) * t, fv = fn(xw, zw);
+      samples.push({ t, ok: cv - fv >= -tol, p: [f3x(xw), f3y(cv), f3z(zw)] });
+    }
+    let i = 0;
+    while (i < samples.length) {
+      const ok = samples[i].ok; let j = i + 1;
+      while (j < samples.length && samples[j].ok === ok) j++;
+      const s0 = Math.max(0, i - 1), e0 = Math.min(samples.length - 1, j), chunk = [];
+      for (let k = s0; k <= e0; k++) chunk.push(samples[k].p);
+      addLine2(F3.chordGroup, chunk, ok ? 0xff5a1f : 0xe11d48, ok ? 4 : 5.5, F3.W, F3.H, 1);
+      i = j;
+    }
+    // P 点（λ 插值）：弦上的点与曲面上的点
+    const lam = F3.lambda, w1 = 1 - lam;
+    const xl = w1 * F3.ax + lam * F3.bx, zl = w1 * F3.az + lam * F3.bz;
+    const fv = fn(xl, zl), cv = w1 * fa + lam * fb, gap = cv - fv;
+    const ok = gap >= -tol;
+    const px = f3x(xl), pz = f3z(zl), ySurf = f3y(fv), yChord = f3y(cv);
+    const P = F3.p;
+    P.surfHalo.position.set(px, ySurf, pz); P.surf.position.set(px, ySurf, pz);
+    P.chordHalo.position.set(px, yChord, pz); P.chord.position.set(px, yChord, pz);
+    P.chord.material.color.set(ok ? 0xff5a1f : 0xe11d48);
+    P.line.geometry.setFromPoints([new THREE.Vector3(px, ySurf, pz), new THREE.Vector3(px, yChord, pz)]);
+    P.line.computeLineDistances();
+    P.line.material.color.set(ok ? 0x0f8a5f : 0xe11d48);
+    P.label.position.set(px, yChord + 0.2, pz);
+  }
+
+  function resizeFunc3D() {
+    if (!F3.inited) return;
+    const r = $('func3DCanvas').parentElement.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    F3.W = r.width; F3.H = r.height;
+    F3.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    F3.renderer.setSize(r.width, r.height, false);
+    F3.camera.aspect = r.width / r.height; F3.camera.updateProjectionMatrix();
+    F3.chordGroup.children.forEach((l) => { if (l.material && l.material.resolution) l.material.resolution.set(r.width, r.height); });
+  }
+
+  function initFunc3D() {
+    if (F3.inited) return;
+    const canvas = $('func3DCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
+    F3.renderer = renderer;
+    const scene = new THREE.Scene(); F3.scene = scene;
+    const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 60); cam.position.set(3.85, 3.0, 4.55); F3.camera = cam;
+    const ctr = new OrbitControls(cam, canvas);
+    ctr.enableDamping = true; ctr.dampingFactor = 0.08; ctr.enablePan = false; ctr.minDistance = 3.2; ctr.maxDistance = 11;
+    ctr.target.set(0, -0.06, 0); ctr.maxPolarAngle = Math.PI * 0.495; ctr.update(); F3.controls = ctr;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe3f7, 1.12));
+    const dl = new THREE.DirectionalLight(0xffffff, 2.05); dl.position.set(5, 8, 6); scene.add(dl);
+    const dl2 = new THREE.DirectionalLight(0xbcd9ff, 0.72); dl2.position.set(-6, 5, -5); scene.add(dl2);
+    const grid = new THREE.GridHelper(3.9, 14, 0xbcd6ee, 0xd9e8f6);
+    grid.position.y = F3.groundY - 0.05; grid.material.transparent = true; grid.material.opacity = 0.5; grid.material.depthWrite = false; scene.add(grid);
+    F3.surfaceGroup = new THREE.Group(); scene.add(F3.surfaceGroup);
+    F3.pins = { a: makePin3D(0x2563eb, 'A'), b: makePin3D(0xff5a1f, 'B') };
+    addPin3D(scene, F3.pins.a); addPin3D(scene, F3.pins.b);
+    F3.chordGroup = new THREE.Group(); scene.add(F3.chordGroup);
+    // P 点（弦上与曲面上）
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthTest: false, depthWrite: false });
+    const mk = (r, material, order) => { const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), material); mesh.renderOrder = order; scene.add(mesh); return mesh; };
+    const surfHalo = mk(0.086, haloMat, 25);
+    const surf = mk(0.056, new THREE.MeshBasicMaterial({ color: 0x2563eb, toneMapped: false, depthTest: false, depthWrite: false }), 26);
+    const chordHalo = mk(0.094, haloMat.clone(), 27);
+    const chord = mk(0.064, new THREE.MeshBasicMaterial({ color: 0xff5a1f, toneMapped: false, depthTest: false, depthWrite: false }), 28);
+    const lineMat = new THREE.LineDashedMaterial({ color: 0x0f8a5f, dashSize: 0.07, gapSize: 0.05, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, toneMapped: false });
+    const line = new THREE.Line(new THREE.BufferGeometry(), lineMat); line.renderOrder = 19; scene.add(line);
+    const label = makeLabelSprite('P', '#0f2138');
+    scene.add(label);
+    F3.p = { surfHalo, surf, chordHalo, chord, line, label };
+    F3.raycaster = new THREE.Raycaster();
+    F3.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -F3.groundY);
+    F3.inited = true;
+    canvas.addEventListener('pointerdown', onFunc3DDown, true);
+    canvas.addEventListener('pointermove', onFunc3DMove);
+    canvas.addEventListener('pointerup', onFunc3DUp);
+    canvas.addEventListener('pointercancel', onFunc3DUp);
+  }
+  function f3Pointer(e) {
+    const r = $('func3DCanvas').getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+  function hitFunc3DHandle(px, py) {
+    let best = null, bd = 36 * 36;
+    for (const [id, pin] of [['a', F3.pins.a], ['b', F3.pins.b]]) {
+      const s = screenOf3D(pin.base.position, F3.camera, F3.W, F3.H);
+      const d = (s.x - px) ** 2 + (s.y - py) ** 2;
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  }
+  function onFunc3DDown(e) {
+    if (!F3.inited || dimState.func !== '3d') return;
+    const [px, py] = f3Pointer(e);
+    const id = hitFunc3DHandle(px, py);
+    if (id) {
+      F3.drag = id; F3.controls.enabled = false;
+      try { $('func3DCanvas').setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    }
+  }
+  function onFunc3DMove(e) {
+    if (!F3.inited || dimState.func !== '3d') return;
+    const canvas = $('func3DCanvas');
+    const [px, py] = f3Pointer(e);
+    if (!F3.drag) { canvas.style.cursor = hitFunc3DHandle(px, py) ? 'grab' : 'default'; return; }
+    const ndc = new THREE.Vector2((px / F3.W) * 2 - 1, -(py / F3.H) * 2 + 1);
+    F3.raycaster.setFromCamera(ndc, F3.camera);
+    const target = new THREE.Vector3();
+    if (F3.raycaster.ray.intersectPlane(F3.dragPlane, target)) {
+      const fo = FUNCS3D[F3.funcId], m = F3.m;
+      const wx = clamp(m.cx + target.x / m.sxz, fo.domX[0], fo.domX[1]);
+      const wz = clamp(m.cz + target.z / m.sxz, fo.domZ[0], fo.domZ[1]);
+      if (F3.drag === 'a') { F3.ax = wx; F3.az = wz; } else { F3.bx = wx; F3.bz = wz; }
+      updateFunc3D(); updateFunc3DUI();
+    }
+  }
+  function onFunc3DUp(e) {
+    if (!F3.drag) return;
+    F3.drag = null;
+    if (F3.controls) F3.controls.enabled = true;
+    try { $('func3DCanvas').releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+
+  function renderFuncGrid3D() {
+    const grid = $('funcGrid');
+    grid.innerHTML = '';
+    Object.keys(FUNCS3D).forEach((id) => {
+      const fo = FUNCS3D[id];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'func-chip'; b.dataset.func = id;
+      b.title = fo.name + '：f(x, y) = ' + fo.formula;
+      b.innerHTML = `<span>${fo.formula}</span><span class="f-sub">${fo.sub || fo.name}</span>`;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => selectFunc3D(id));
+      grid.appendChild(b);
+    });
+  }
+  function selectFunc3D(id) {
+    F3.funcId = id;
+    const fo = FUNCS3D[id];
+    F3.ax = fo.A[0]; F3.az = fo.A[1]; F3.bx = fo.B[0]; F3.bz = fo.B[1];
+    F3.lambda = 0.5; F3.drag = null;
+    $('fLambda').value = '0.5';
+    document.querySelectorAll('.func-chip').forEach((b) => {
+      const on = b.dataset.func === id;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (F3.inited) { buildFunc3DSurface(); resizeFunc3D(); updateFunc3D(); updateFunc3DUI(); }
+  }
+
+  function updateFunc3DUI() {
+    if (!F3.inited || !F3.m) return;
+    const fo = FUNCS3D[F3.funcId], fn = fo.fn, m = F3.m;
+    const tol = (m.fmax - m.fmin) * 0.004;
+    const res = evalFunc3D();
+    const lam = F3.lambda, w1 = 1 - lam;
+    const xl = w1 * F3.ax + lam * F3.bx, zl = w1 * F3.az + lam * F3.bz;
+    const fv = fn(xl, zl), cv = w1 * res.fa + lam * res.fb, gap = cv - fv;
+    const badge = $('funcBadge'), pill = $('funcStatus'), verdict = $('funcVerdict');
+    verdict.className = 'note-box';
+    const l1 = $('mL1'), l2 = $('mL2'), l3 = $('mL3'), v1 = $('mV1'), v2 = $('mV2'), v3 = $('mV3');
+    v1.className = 'metric-val'; v2.className = 'metric-val'; v3.className = 'metric-val';
+    l1.innerHTML = 'f(x<sub>λ</sub>, y<sub>λ</sub>) 曲面值';
+    l2.innerHTML = '空间弦上插值';
+    l3.innerHTML = 'P 点：弦 − 曲面值';
+    setTxt('mV1', fmt(fv, 3)); setTxt('mV2', fmt(cv, 3));
+    setTxt('mV3', (gap >= 0 ? '+' : '−') + Math.abs(gap).toFixed(3));
+    v3.classList.add(gap >= -tol ? 'pos' : 'neg');
+    setTxt('fLambdaOut', lam.toFixed(2));
+    $('fLambda').style.setProperty('--p', (lam * 100).toFixed(1) + '%');
+    setTxt('fLambdaFormula', `(x_λ, y_λ) = ${w1.toFixed(2)}·(${fmt(F3.ax)}, ${fmt(F3.az)}) + ${lam.toFixed(2)}·(${fmt(F3.bx)}, ${fmt(F3.bz)}) = (${fmt(xl)}, ${fmt(zl)})`);
+    if (fo.convex) {
+      badge.textContent = '空间弦悬在曲面上方 ✓'; badge.className = 'stage-badge ok';
+      pill.textContent = '凸函数 ✓'; pill.className = 'status-pill ok';
+      verdict.classList.add('ok');
+      verdict.textContent = `对曲面上任意两点，橙色空间弦都悬在曲面上方（或贴着曲面）：f(λP+(1−λ)Q) ≤ λf(P)+(1−λ)f(Q)。最小间隙 ${res.minGap.toFixed(3)} ≥ 0，拖动地面上的 A、B 再验证。`;
+    } else if (res.minGap >= -tol) {
+      badge.textContent = '这对点没找到反例'; badge.className = 'stage-badge warn';
+      pill.textContent = '这对点合规'; pill.className = 'status-pill warn';
+      verdict.classList.add('warn');
+      verdict.textContent = '这一对点的空间弦还悬在曲面上方，但凸函数要求任意两点都成立。把 A、B 拖远一些，或点「自动找反例」。';
+    } else {
+      badge.textContent = '空间弦钻到曲面下方 ✗'; badge.className = 'stage-badge danger';
+      pill.textContent = '不是凸函数 ✗'; pill.className = 'status-pill danger';
+      verdict.classList.add('danger');
+      verdict.textContent = `红色那段空间弦已经钻到曲面下方：存在 λ 使 f(λP+(1−λ)Q) > λf(P)+(1−λ)f(Q)（最小间隙 ${res.minGap.toFixed(3)} < 0），所以 f 不是凸函数。`;
+    }
+  }
+
+  function findFunc3DCounter() {
+    const fo = FUNCS3D[F3.funcId], fn = fo.fn;
+    if (fo.convex) {
+      showToast($('funcToast'), 'funcToastText', `「${fo.name}」是凸函数：任意两点的空间弦都在曲面上方，找不到反例 ✓`, 'success');
+      return;
+    }
+    const [x0, x1] = fo.domX, [z0, z1] = fo.domZ;
+    const M = 24, parts = [], pts = [];
+    for (let i = 0; i <= M; i++) parts.push(x0 + (x1 - x0) * i / M);
+    const M2 = Math.round(M * (z1 - z0) / (x1 - x0));
+    for (let i = 0; i <= M; i++) for (let j = 0; j <= M2; j++) pts.push([parts[i], z0 + (z1 - z0) * j / M2]);
+    const vals = pts.map((p) => fn(p[0], p[1]));
+    let best = { g: Infinity };
+    const K = 12;
+    for (let i = 0; i < pts.length; i++) {
+      const A = pts[i], fa = vals[i];
+      for (let j = i + 1; j < pts.length; j++) {
+        const B = pts[j], fb = vals[j];
+        for (let k = 1; k < K; k++) {
+          const t = k / K;
+          const g = fa + (fb - fa) * t - fn(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t);
+          if (g < best.g) best = { g, A, B, t };
+        }
+      }
+    }
+    const tol = (F3.m.fmax - F3.m.fmin) * 0.004;
+    if (!isFinite(best.g) || best.g >= -tol) {
+      showToast($('funcToast'), 'funcToastText', '没有找到明显反例，换个函数或拖动 A、B 试试', 'info');
+      return;
+    }
+    F3.ax = best.A[0]; F3.az = best.A[1]; F3.bx = best.B[0]; F3.bz = best.B[1]; F3.lambda = best.t;
+    $('fLambda').value = String(best.t.toFixed(2));
+    updateFunc3D(); updateFunc3DUI();
+    showToast($('funcToast'), 'funcToastText', '找到反例：空间弦有一段钻到了曲面下方 ✗', 'danger');
+  }
+
+  function setFuncDim(dim) {
+    if (dimState.func === dim) return;
+    dimState.func = dim;
+    const is3d = dim === '3d';
+    document.querySelectorAll('#funcDimSwitch .dim-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.dim === dim));
+    $('funcCanvas').hidden = is3d;
+    $('func3DCanvas').hidden = !is3d;
+    $('funcSwitchRow').hidden = is3d;
+    $('func3dTip').hidden = !is3d;
+    $('lgEpi').hidden = is3d ? true : !F.showEpi;
+    const tanBtn = document.querySelector('.mode-btn[data-mode="tangent"]');
+    tanBtn.disabled = is3d;
+    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === 'chord'));
+    if (is3d) {
+      initFunc3D();
+      resizeFunc3D();
+      renderFuncGrid3D();
+      selectFunc3D(F3.funcId);
+      $('fLambda').value = String(F3.lambda.toFixed(2));
+      $('lgChord').hidden = false; $('lgTangent').hidden = true;
+      $('lambdaBlock').classList.remove('is-disabled');
+      setTxt('funcHint', '拖动旋转视角 · 拖动地面上的 A、B 两点 · 滚轮缩放 · 看空间弦是否悬在曲面上方');
+      updateFunc3D(); updateFunc3DUI();
+      showToast($('funcToast'), 'funcToastText', '已切到 3D 曲面：拖动地面上的 A、B 投影点，观察空间弦与曲面的位置关系', 'info');
+    } else {
+      renderFuncGrid2D();
+      selectFunc(F.funcId);
+      selectMode(F.mode);
+      $('fLambda').value = String(F.lambda.toFixed(2));
+      updateFuncUI();
+      if (fitFunc()) drawFunc();
+    }
+  }
+
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    if (activeTab === 'set' && dimState.set === '3d' && S3.inited) {
+      if (S3.controls) S3.controls.update();
+      S3.renderer.render(S3.scene, S3.camera);
+    }
+    if (activeTab === 'func' && dimState.func === '3d' && F3.inited) {
+      if (F3.controls) F3.controls.update();
+      F3.renderer.render(F3.scene, F3.camera);
+    }
+  }
+
+  /* =========================================================
+   * 初始化与自适应
+   * ========================================================= */
+  let resizeRaf = 0;
+  function handleResize() {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      if (activeTab === 'set') {
+        if (dimState.set === '3d') { resizeSet3D(); updateSet3D(); }
+        else { if (fitSet()) drawSet(); }
+      } else {
+        if (dimState.func === '3d') { resizeFunc3D(); updateFunc3D(); }
+        else { if (fitFunc()) drawFunc(); }
+      }
+    });
+  }
+  window.addEventListener('resize', handleResize);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe($('setStage')); ro.observe($('funcStage'));
+  }
+
+  buildShapeGrid();
+  renderFuncGrid();
+  selectShape('disk');
+  selectFunc('quad');
+  selectMode('chord');
+  document.querySelectorAll('#setDimSwitch .dim-btn').forEach((b) => b.addEventListener('click', () => setSetDim(b.dataset.dim)));
+  document.querySelectorAll('#funcDimSwitch .dim-btn').forEach((b) => b.addEventListener('click', () => setFuncDim(b.dataset.dim)));
+  // 默认展示三维视图（可随时切回 2D 平面）
+  setSetDim('3d');
+  setFuncDim('3d');
+  requestAnimationFrame(animate3D);
+  // 首次布局
+  requestAnimationFrame(() => {
+    if (fitSet()) { drawSet(); updateSetUI(); }
+  });
+  window.__cv = { S, F, F3, S3, setSetDim, setFuncDim, selectShape, selectFunc3D, screenOf3D };
+  window.__convexReady = true;
+})();
+</script>
+</body>
+</html>
