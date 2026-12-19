@@ -17,7 +17,7 @@ html-concept-labs/
 ├── LICENSE                           CC BY-NC 4.0 ライセンス
 ├── CONTRIBUTING.md                   参加ガイド（中国語メインバージョン）
 ├── CONTRIBUTING.en.md / .ja.md / .de.md / .fr.md   各言語版
-├── docs/                             追加ドキュメント（言語別：これは何か・構成・願望リスト・FAQ・ライセンス）
+├── docs/                             追加ドキュメント（言語別：これは何か・ビジョン・構成・願望リスト・FAQ・ライセンス）
 ├── .nojekyll                         Jekyll ビルドを省略し、静的ファイルをそのまま公開
 ├── assets/
 │   ├── demo.gif                      README / トップページのデモアニメーション

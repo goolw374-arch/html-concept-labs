@@ -17,7 +17,7 @@ html-concept-labs/
 ├── LICENSE                           CC BY-NC 4.0 licence
 ├── CONTRIBUTING.md                   Contributing guide (Chinese main version)
 ├── CONTRIBUTING.en.md / .ja.md / .de.md / .fr.md   Translations of the contributing guide
-├── docs/                             Extra docs by language: about · layout · wishlist · FAQ · license
+├── docs/                             Extra docs by language: about · vision · layout · wishlist · FAQ · license
 ├── .nojekyll                         Skip Jekyll build, serve static files as-is
 ├── assets/
 │   ├── demo.gif                      Hero demo animation for README / homepage

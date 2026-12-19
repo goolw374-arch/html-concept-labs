@@ -20,7 +20,7 @@ html-concept-labs/
 ├── LICENSE                           CC BY-NC 4.0 许可证
 ├── CONTRIBUTING.md                   参与共建指南（简体中文主版本）
 ├── CONTRIBUTING.en.md / .ja.md / .de.md / .fr.md   各语言版本
-├── docs/                             扩展文档（按语言分目录：这是什么 · 仓库结构 · 概念愿望单 · 常见问题 · 许可证）
+├── docs/                             扩展文档（按语言分目录：这是什么 · 愿景 · 仓库结构 · 概念愿望单 · 常见问题 · 许可证）
 ├── .nojekyll                         跳过 Jekyll 构建，原样发布静态文件
 ├── assets/
 │   ├── demo.gif                      README / 首页首屏演示动图
