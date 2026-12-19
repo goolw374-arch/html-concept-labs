@@ -45,8 +45,13 @@
 2026 年 12 月 16 日，曾经离「人类历史上最大的真正开放图书馆」只有一步之遥的**安娜档案馆（Anna's Archive）**宣告落幕：在接连的禁令与判决之后，团队连自己的服务器都无法再访问，只能在首页留下一封告别信。它曾替无数穷学生、研究者与绝版书找到过栖身之所，却在一夜之间变得遥不可及。
 
 <figure>
-  <img src="assets/annas-archive-farewell.jpg" alt="安娜档案馆（Anna's Archive）首页告别公告「The end of Anna's Archive」截图" width="420">
-  <figcaption>安娜档案馆在首页留下的告别公告（2026-12-16）</figcaption>
+  <img src="assets/annas-archive-farewell.jpg" alt="安娜档案馆（Anna's Archive）首页告别公告《安娜档案的终章》中文译文截图" width="380">
+  <figcaption>安娜档案馆在首页留下的告别公告（2026-12-16，中文译文）</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/zlibrary-tribute.jpg" alt="Z-Library 首页为安娜档案馆挂出的纪念图：Anna never dies, anyone can be Anna." width="340">
+  <figcaption>Z-Library 首页为安娜档案馆挂出的纪念图：「Anna never dies, anyone can be Anna.」（2026-12）</figcaption>
 </figure>
 
 安娜档案馆的结局让人难过，也让人清醒：**知识一旦被锁进付费墙、会员制或某一家公司的服务器里，它就不再真正属于需要它的人。** 我们今天习以为常的「能读到」，背后是无数人的善意与开放许可在托着；一旦这些被抽走，知识就会重新变成少数人的特权。
@@ -176,6 +181,7 @@ html-concept-labs/
 ├── assets/
 │   ├── demo.gif                      README / 首页首屏演示动图
 │   ├── annas-archive-farewell.jpg    安娜档案馆告别公告截图（愿景章节配图）
+│   ├── zlibrary-tribute.jpg          Z-Library 纪念安娜档案馆首页图（愿景章节配图）
 │   └── social-preview.png            社交分享封面图（1280×640）
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Issue 表单：概念点子 / 纠错 / 新实验认领

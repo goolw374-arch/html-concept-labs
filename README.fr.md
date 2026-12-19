@@ -45,8 +45,13 @@ Nous croyons à trois choses :
 Le 16 décembre 2026, **Anna's Archive** — à un pas de devenir « la plus grande bibliothèque véritablement ouverte de l'histoire humaine » — a annoncé sa fin : après une série d'injonctions et de jugements, l'équipe ne pouvait plus accéder même à ses propres serveurs et n'a laissé qu'une lettre d'adieu sur sa page d'accueil. Elle avait offert un refuge à d'innombrables étudiants fauchés, chercheurs et livres épuisés — et elle est devenue inaccessible en une nuit.
 
 <figure>
-  <img src="assets/annas-archive-farewell.jpg" alt="Capture d'écran de la lettre d'adieu sur la page d'accueil d'Anna's Archive : The end of Anna's Archive" width="420">
-  <figcaption>La lettre d'adieu qu'Anna's Archive a laissée sur sa page d'accueil (16 décembre 2026)</figcaption>
+  <img src="assets/annas-archive-farewell.jpg" alt="Capture d'écran de la lettre d'adieu sur la page d'accueil d'Anna's Archive (traduction chinoise) : The end of Anna's Archive" width="380">
+  <figcaption>La lettre d'adieu qu'Anna's Archive a laissée sur sa page d'accueil (16 décembre 2026 ; traduction chinoise)</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/zlibrary-tribute.jpg" alt="Bannière commémorative sur la page d'accueil de Z-Library : Anna never dies, anyone can be Anna." width="340">
+  <figcaption>La bannière que Z-Library a affichée sur sa page d'accueil en hommage à Anna's Archive : « Anna never dies, anyone can be Anna. » (décembre 2026)</figcaption>
 </figure>
 
 Cette fin rend triste et lucide à la fois : **dès que le savoir est enfermé derrière un paywall, un abonnement ou les serveurs d'une entreprise, il n'appartient plus vraiment à celles et ceux qui en ont besoin.** Le « pouvoir lire » que nous tenons pour acquis repose sur d'innombrables gestes de bonne volonté et sur des licences ouvertes ; qu'on les retire, et le savoir redevient le privilège de quelques-uns.
@@ -173,6 +178,7 @@ html-concept-labs/
 ├── assets/
 │   ├── demo.gif                      Animation de démo pour le README / la page d'accueil
 │   ├── annas-archive-farewell.jpg    Capture de la lettre d'adieu d'Anna's Archive (section vision)
+│   ├── zlibrary-tribute.jpg          Bannière de Z-Library en hommage à Anna's Archive (section vision)
 │   └── social-preview.png            Image de partage (1280×640)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Formulaires d'Issue : idée de concept / correction / nouvelle expérience

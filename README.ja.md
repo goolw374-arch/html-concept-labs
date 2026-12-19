@@ -45,8 +45,13 @@
 2026 年 12 月 16 日、「人類史上最大の真にオープンな図書館」にあと一歩まで迫っていた**アンナのアーカイブ（Anna's Archive）**が幕を下ろしました。度重なる差止命令と判決の末、チームは自分のサーバーにすらアクセスできなくなり、ホームページに別れの手紙を残すのみとなったのです。数えきれないほどの貧しい学生、研究者、そして絶版書に居場所を与えてきたそれは、一夜のうちに手の届かない存在になりました。
 
 <figure>
-  <img src="assets/annas-archive-farewell.jpg" alt="アンナのアーカイブ（Anna's Archive）のホームページに残された別れの告知「The end of Anna's Archive」のスクリーンショット" width="420">
-  <figcaption>アンナのアーカイブがホームページに残した別れの告知（2026 年 12 月 16 日）</figcaption>
+  <img src="assets/annas-archive-farewell.jpg" alt="アンナのアーカイブ（Anna's Archive）のホームページに残された別れの告知「The end of Anna's Archive」の中国語訳スクリーンショット" width="380">
+  <figcaption>アンナのアーカイブがホームページに残した別れの告知（2026 年 12 月 16 日、中国語訳）</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/zlibrary-tribute.jpg" alt="Z-Library のホームページに掲げられたアンナのアーカイブへの追悼バナー：Anna never dies, anyone can be Anna." width="340">
+  <figcaption>Z-Library がホームページに掲げたアンナのアーカイブへの追悼バナー「Anna never dies, anyone can be Anna.」（2026 年 12 月）</figcaption>
 </figure>
 
 その終わりは悲しく、そして私たちに気づきを与えます。**知識がペイウォールや会員制、あるいは一企業のサーバーに閉じ込められた瞬間、それはもう必要とする人のものではなくなります。** 私たちが当たり前のように思っている「読める」という状態は、数えきれない善意とオープンライセンスに支えられています。それらが失われれば、知識は再び一部の人の特権に戻ってしまうのです。
@@ -173,6 +178,7 @@ html-concept-labs/
 ├── assets/
 │   ├── demo.gif                      README / トップページのデモアニメーション
 │   ├── annas-archive-farewell.jpg    アンナのアーカイブ別れの告知スクリーンショット（ビジョン章の挿絵）
+│   ├── zlibrary-tribute.jpg          Z-Library によるアンナのアーカイブ追悼バナー（ビジョン章の挿絵）
 │   └── social-preview.png            シェア用カバー画像（1280×640）
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Issue テンプレート：アイデア／誤り報告／新実験の名乗り
