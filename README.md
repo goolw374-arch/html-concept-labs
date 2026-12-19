@@ -8,7 +8,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-00806f?style=flat-square)](#参与共建)
 [![Any Field](https://img.shields.io/badge/concepts-any%20field-e0561a?style=flat-square)](#概念愿望单任何领域都欢迎)
 [![Single File](https://img.shields.io/badge/single--file-HTML-2b4668?style=flat-square)](#收录标准提交前自检)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#概念愿望单任何领域都欢迎)
 
 [在线体验](https://goolw374-arch.github.io/html-concept-labs/) · [愿景](#愿景知识共享推动知识共产) · [使用方式](#使用方式) · [当前收录与仓库结构](#当前收录与仓库结构) · [参与共建](#参与共建) · [贡献流程](#贡献新实验四步提交) · [收录标准](#收录标准提交前自检) · [概念愿望单](#概念愿望单任何领域都欢迎) · [FAQ](#常见问题)
@@ -63,7 +63,7 @@
 - **知识的价值在于流动，而不是被圈起来收费。** 一个概念被更多人看懂、用上、再讲给下一个人听，才是它真正的生命力。
 - **人人都可以是知识的共同创作者与维护者。** 不是只有专家、出版社或平台才有资格整理与传播知识。
 
-安娜档案馆想做的，是把已经存在的书「存下来」；我们想做的，是把难懂的概念「讲明白」，并且让这份讲法**合法、开放、可自由复制**——每个实验都是单个 HTML 文件，MIT 许可，双击即开、离线可用，可以随手发给同学、贴进群里、放进课件：不用注册，不用付费，也不会因为某个网站被关掉而消失，因为它早已在每一个打开过它的人手里。
+安娜档案馆想做的，是把已经存在的书「存下来」；我们想做的，是把难懂的概念「讲明白」，并且让这份讲法**合法、开放、可自由复制**——每个实验都是单个 HTML 文件，CC BY-NC 4.0 许可（署名、非商业），双击即开、离线可用，可以随手发给同学、贴进群里、放进课件：不用注册，不用付费，也不会因为某个网站被关掉而消失，因为它早已在每一个打开过它的人手里。
 
 > **知识不该被锁起来。多一个人看懂，就多一个人拥有。**
 
@@ -103,7 +103,7 @@ html-concept-labs/
 ├── README.ja.md                      日本語版
 ├── README.de.md                      Deutsch
 ├── README.fr.md                      Français
-├── LICENSE                           MIT 许可证
+├── LICENSE                           CC BY-NC 4.0 许可证
 ├── .nojekyll                         跳过 Jekyll 构建，原样发布静态文件
 ├── assets/
 │   ├── demo.gif                      README / 首页首屏演示动图
@@ -224,13 +224,13 @@ A：我们尽力校对，但欢迎任何人纠错——这正是共建的意义�
 A：会，只要有人来做。**你，就可以是那个人。**
 
 **Q：可以用在课堂、社团或自己的博客里吗？**
-A：欢迎！本项目采用 [MIT 许可证](LICENSE)，可以自由用于学习、教学、分享、修改与再发布（商用亦可），保留版权与许可声明、注明来源即可。
+A：欢迎！本项目采用 [CC BY-NC 4.0 许可证](LICENSE)：可以自由用于学习、教学、分享、修改与再发布，但仅限非商业用途，不得用于商业目的或售卖；保留版权与许可声明、注明来源即可。
 
 ---
 
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE) 开源：你可以自由使用、复制、修改、合并、发布、再发布、许可和/或销售本项目的副本，用于学习、教学与分享，只需保留版权声明与许可声明。欢迎注明来源并回链本仓库。
+本项目采用 [CC BY-NC 4.0 许可证](LICENSE) 授权：你可以出于个人学习、教学、研究等非商业目的自由使用、复制、修改与再分发本项目，只需保留版权与许可声明、注明来源并回链本仓库；不得将本项目或其衍生作品用于商业目的，也不得出售。
 
 ---
 

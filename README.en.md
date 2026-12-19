@@ -8,7 +8,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-00806f?style=flat-square)](#contribute)
 [![Any Field](https://img.shields.io/badge/concepts-any%20field-e0561a?style=flat-square)](#concept-wishlist-any-field-is-welcome)
 [![Single File](https://img.shields.io/badge/single--file-HTML-2b4668?style=flat-square)](#submission-checklist-self-check-before-submitting)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#concept-wishlist-any-field-is-welcome)
 
 [Try it online](https://goolw374-arch.github.io/html-concept-labs/) · [Vision](#vision-knowledge-sharing-towards-a-knowledge-commons) · [How to use](#how-to-use) · [What's inside & repository layout](#whats-inside--repository-layout) · [Contribute](#contribute) · [Four-step workflow](#contributing-a-new-experiment-four-steps) · [Checklist](#submission-checklist-self-check-before-submitting) · [Concept wishlist](#concept-wishlist-any-field-is-welcome) · [FAQ](#faq)
@@ -63,7 +63,7 @@ So the vision of this repository is simple — **knowledge sharing**; and one st
 - **The value of knowledge lies in flow, not in being fenced off for profit.** A concept lives when more people understand it, use it, and explain it to the next person.
 - **Everyone can be a co-creator and maintainer of knowledge.** Experts, publishers, and platforms should not be the only ones allowed to organize and spread it.
 
-Anna's Archive tried to **keep** existing books alive; we try to **make** confusing concepts **clear** — and to make those explanations **legal, open, and freely copyable**: every experiment is a single HTML file under the MIT licence, opens with a double-click, works offline, and can be sent to a classmate, pasted into a group chat, or dropped into a lecture slide. No sign-up, no fees — and it cannot vanish because some website is shut down, because it is already in the hands of everyone who has opened it.
+Anna's Archive tried to **keep** existing books alive; we try to **make** confusing concepts **clear** — and to make those explanations **legal, open, and freely copyable**: every experiment is a single HTML file under the CC BY-NC 4.0 licence (attribution, non-commercial), opens with a double-click, works offline, and can be sent to a classmate, pasted into a group chat, or dropped into a lecture slide. No sign-up, no fees — and it cannot vanish because some website is shut down, because it is already in the hands of everyone who has opened it.
 
 > **Knowledge should not be locked away. Every person who understands adds a person who owns it.**
 
@@ -99,7 +99,7 @@ html-concept-labs/
 ├── index.html                        Landing page (GitHub Pages entry, cards link to all experiments)
 ├── README.md                         This guide (Chinese main version)
 ├── README.en.md / README.ja.md / README.de.md / README.fr.md   Translations (summary)
-├── LICENSE                           MIT licence
+├── LICENSE                           CC BY-NC 4.0 licence
 ├── .nojekyll                         Skip Jekyll build, serve static files as-is
 ├── assets/
 │   ├── demo.gif                      Hero demo animation for README / homepage
@@ -222,13 +222,13 @@ A: We proofread carefully, but anyone is welcome to correct us — that is what 
 A: Yes — as long as someone makes them. **That someone can be you.**
 
 **Q: Can I use it in class, in a club, or on my blog?**
-A: Welcome! This project is under the [MIT licence](LICENSE): free to use for study, teaching, sharing, modification and redistribution (commercial use included) — just keep the copyright and licence notice and credit the source.
+A: Welcome! This project is under the [CC BY-NC 4.0 licence](LICENSE): free to use, share, modify and redistribute for study, teaching and other non-commercial purposes (no commercial use or resale) — just keep the copyright and licence notice and credit the source.
 
 ---
 
 ## License
 
-This project is open-sourced under the [MIT licence](LICENSE): you may freely use, copy, modify, merge, publish, redistribute, license and/or sell copies for learning, teaching and sharing, as long as the copyright notice and licence notice are retained. A credit and a link back to this repository are welcome.
+This project is licensed under the [CC BY-NC 4.0 licence](LICENSE): you may freely use, copy, modify and redistribute it for non-commercial purposes such as personal study, teaching and research, as long as you keep the copyright and licence notice, give appropriate credit and link back to this repository. You may not use this project or any derivative work for commercial purposes, and you may not sell it.
 
 ---
 

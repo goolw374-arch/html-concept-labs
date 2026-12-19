@@ -8,7 +8,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-00806f?style=flat-square)](#mitmachen)
 [![Any Field](https://img.shields.io/badge/concepts-any%20field-e0561a?style=flat-square)](#konzept-wunschliste-jedes-fach-willkommen)
 [![Single File](https://img.shields.io/badge/single--file-HTML-2b4668?style=flat-square)](#aufnahmekriterien-selbstcheck-vor-dem-einreichen)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#konzept-wunschliste-jedes-fach-willkommen)
 
 [Online ausprobieren](https://goolw374-arch.github.io/html-concept-labs/) · [Vision](#vision-wissen-teilen-wissensallmende-fördern) · [Verwendung](#verwendung) · [Inhalt & Repository-Struktur](#inhalt--repository-struktur) · [Mitmachen](#mitmachen) · [Vier-Schritte-Ablauf](#neues-experiment-beitragen-vier-schritte) · [Kriterien](#aufnahmekriterien-selbstcheck-vor-dem-einreichen) · [Konzept-Wunschliste](#konzept-wunschliste-jedes-fach-willkommen) · [FAQ](#häufige-fragen)
@@ -63,7 +63,7 @@ Die Vision dieses Repositories ist deshalb einfach — **Wissen teilen**; und ei
 - **Der Wert des Wissens liegt im Fließen, nicht im Einzäunen und Kassieren.** Ein Konzept lebt, wenn mehr Menschen es verstehen, nutzen und an die nächste Person weitererzählen.
 - **Alle können Mitgestaltende und Pflegende von Wissen sein.** Nicht nur Fachleute, Verlage oder Plattformen dürfen Wissen ordnen und verbreiten.
 
-Anna's Archive wollte vorhandene Bücher **erhalten**; wir wollen schwer verständliche Konzepte **klar machen** — und diese Erklärungen **legal, offen und frei kopierbar** halten: Jedes Experiment ist eine einzelne HTML-Datei unter der MIT-Lizenz, öffnet sich per Doppelklick, funktioniert offline und lässt sich an Mitschülerinnen weiterleiten, in Gruppenchats einfügen oder in Folien übernehmen. Keine Anmeldung, keine Gebühren — und es kann nicht verschwinden, weil irgendeine Website abgeschaltet wird, denn es ist längst in den Händen all jener, die es geöffnet haben.
+Anna's Archive wollte vorhandene Bücher **erhalten**; wir wollen schwer verständliche Konzepte **klar machen** — und diese Erklärungen **legal, offen und frei kopierbar** halten: Jedes Experiment ist eine einzelne HTML-Datei unter der CC BY-NC 4.0 Lizenz (Namensnennung, nicht kommerziell), öffnet sich per Doppelklick, funktioniert offline und lässt sich an Mitschülerinnen weiterleiten, in Gruppenchats einfügen oder in Folien übernehmen. Keine Anmeldung, keine Gebühren — und es kann nicht verschwinden, weil irgendeine Website abgeschaltet wird, denn es ist längst in den Händen all jener, die es geöffnet haben.
 
 > **Wissen darf nicht eingeschlossen werden. Jeder Mensch, der es versteht, ist einer mehr, dem es gehört.**
 
@@ -99,7 +99,7 @@ html-concept-labs/
 ├── index.html                        Startseite (GitHub-Pages-Einstieg, Karten führen zu allen Experimenten)
 ├── README.md                         Diese Anleitung (chinesische Hauptversion)
 ├── README.en.md / README.ja.md / README.de.md / README.fr.md   Übersetzungen (Zusammenfassung)
-├── LICENSE                           MIT-Lizenz
+├── LICENSE                           CC BY-NC 4.0 Lizenz
 ├── .nojekyll                         Jekyll-Build überspringen, statische Dateien unverändert ausliefern
 ├── assets/
 │   ├── demo.gif                      Demo-Animation für README / Startseite
@@ -221,13 +221,13 @@ A: Wir prüfen so sorgfältig wie möglich, freuen uns aber über jede Korrektur
 A: Ja — sobald jemand sie macht. **Diese Person kannst du sein.**
 
 **F: Darf ich es im Unterricht, im Verein oder auf meinem Blog nutzen?**
-A: Gerne! Das Projekt steht unter der [MIT-Lizenz](LICENSE): frei nutzbar zum Lernen, Lehren, Teilen, Verändern und Weiterverbreiten (auch kommerziell) — bitte Copyright- und Lizenzhinweis behalten und die Quelle nennen.
+A: Gerne! Das Projekt steht unter der [CC BY-NC 4.0 Lizenz](LICENSE): frei nutzbar zum Lernen, Lehren, Teilen, Verändern und Weiterverbreiten für nicht-kommerzielle Zwecke (keine kommerzielle Nutzung, kein Verkauf) — bitte Copyright- und Lizenzhinweis behalten und die Quelle nennen.
 
 ---
 
 ## Lizenz
 
-Dieses Projekt ist unter der [MIT-Lizenz](LICENSE) quelloffen: Du darfst Kopien frei verwenden, vervielfältigen, verändern, zusammenführen, veröffentlichen, weiterverbreiten, lizenzieren und/oder verkaufen — zum Lernen, Lehren und Teilen, solange Copyright- und Lizenzhinweis erhalten bleiben. Eine Quellenangabe mit Link zurück zu diesem Repository ist willkommen.
+Dieses Projekt steht unter der [CC BY-NC 4.0 Lizenz](LICENSE): Du darfst es für nicht-kommerzielle Zwecke wie persönliches Lernen, Lehren und Forschung frei verwenden, kopieren, verändern und weiterverbreiten, solange Copyright- und Lizenzhinweis erhalten bleiben und die Quelle mit einem Link auf dieses Repository genannt wird. Eine kommerzielle Nutzung und der Verkauf sind nicht erlaubt.
 
 ---
 
