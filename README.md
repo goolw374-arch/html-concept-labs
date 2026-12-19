@@ -2,6 +2,8 @@
 
 **把抽象概念，放进浏览器里动手玩。**
 
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
+
 [![在线体验](https://img.shields.io/badge/GitHub%20Pages-online-2058cf?style=flat-square)](https://goolw374-arch.github.io/html-concept-labs/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-00806f?style=flat-square)](#参与共建)
 [![Any Field](https://img.shields.io/badge/concepts-any%20field-e0561a?style=flat-square)](#概念愿望单任何领域都欢迎)
@@ -159,7 +161,11 @@
 ```
 html-concept-labs/
 ├── index.html                        展示首页（GitHub Pages 入口，卡片直达全部实验）
-├── README.md                         本说明
+├── README.md                         本说明（简体中文主版本）
+├── README.en.md                      英文版 · English
+├── README.ja.md                      日本語版
+├── README.de.md                      Deutsch
+├── README.fr.md                      Français
 ├── LICENSE                           MIT 许可证
 ├── .nojekyll                         跳过 Jekyll 构建，原样发布静态文件
 ├── assets/
