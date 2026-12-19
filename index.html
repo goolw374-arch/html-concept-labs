@@ -325,26 +325,29 @@ footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
           <text x="60" y="46" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#6b84a1">f</text>
 
           <!-- 上图集区域：曲线上方 -->
-          <path d="M70 88 Q235 -16 400 276 L400 40 L70 40 Z" fill="url(#epi)"/>
-          <!-- 曲线 f(x)=0.0016(x-160)^2+110 近似用二次贝塞尔 -->
-          <path d="M70 200 Q235 20 400 276" fill="none" stroke="url(#curve)" stroke-width="4" stroke-linecap="round"/>
-          <!-- 切线（在曲线下方） -->
-          <path d="M118 285 L332 148" stroke="#e0561a" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
-          <!-- 弦（在曲线上方） -->
-          <path d="M118 190 L332 232" stroke="#00806f" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M70 80 Q235 420 400 80 L400 40 L70 40 Z" fill="url(#epi)"/>
+          <!-- 凸函数曲线（U 形，开口向上） -->
+          <path d="M70 80 Q235 420 400 80" fill="none" stroke="url(#curve)" stroke-width="4" stroke-linecap="round"/>
+          <!-- 切线：在曲线下方，顶点处相切 -->
+          <path d="M120 250 L350 250" stroke="#e0561a" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
+          <!-- 弦：在曲线上方 -->
+          <path d="M119.5 166.7 L327.4 196.7" stroke="#00806f" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 弦上插值点 P 与曲线上的 f 值：弦 − f 的高度差 -->
+          <path d="M223.5 181.7 L223.5 249.2" stroke="#6b84a1" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <circle cx="223.5" cy="181.7" r="5" fill="#00806f" stroke="#fff" stroke-width="2"/>
+          <circle cx="223.5" cy="249.2" r="5" fill="#1744a6" stroke="#fff" stroke-width="2"/>
           <!-- 端点与切点 -->
-          <circle cx="118" cy="190" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
-          <circle cx="332" cy="232" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
-          <circle cx="225" cy="128" r="6" fill="#e0561a" stroke="#fff" stroke-width="2.5"/>
-          <text x="104" y="180" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">A</text>
-          <text x="342" y="228" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">B</text>
-          <!-- 弦上插值点 -->
-          <circle cx="225" cy="211" r="5" fill="#00806f" stroke="#fff" stroke-width="2"/>
+          <circle cx="119.5" cy="166.7" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="327.4" cy="196.7" r="6" fill="#2058cf" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="235" cy="250" r="6" fill="#e0561a" stroke="#fff" stroke-width="2.5"/>
+          <text x="104" y="160" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">A</text>
+          <text x="337" y="192" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#2058cf">B</text>
           <!-- 标注 -->
           <g font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600">
-            <text x="252" y="62" fill="#1744a6">上图集 epi f</text>
-            <text x="346" y="196" fill="#e0561a">切线在下方</text>
-            <text x="252" y="254" fill="#00806f">弦在上方</text>
+            <text x="286" y="64" fill="#1744a6">上图集 epi f</text>
+            <text x="272" y="170" fill="#00806f">弦在上方</text>
+            <text x="266" y="270" fill="#e0561a">切线在下方</text>
+            <text x="232" y="220" font-size="11.5" fill="#6b84a1">弦 − f ≥ 0</text>
           </g>
           <!-- 公式小牌 -->
           <g transform="translate(70 306)">
