@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#concept-wishlist-any-field-is-welcome)
 
-[Try it online](https://goolw374-arch.github.io/html-concept-labs/) · [Vision](#vision-knowledge-sharing-towards-a-knowledge-commons) · [What's inside](#whats-inside) · [Contribute](#contribute) · [Four-step workflow](#contributing-a-new-experiment-four-steps) · [Checklist](#submission-checklist-self-check-before-submitting) · [Concept wishlist](#concept-wishlist-any-field-is-welcome) · [FAQ](#faq)
+[Try it online](https://goolw374-arch.github.io/html-concept-labs/) · [Vision](#vision-knowledge-sharing-towards-a-knowledge-commons) · [How to use](#how-to-use) · [What's inside & repository layout](#whats-inside--repository-layout) · [Contribute](#contribute) · [Four-step workflow](#contributing-a-new-experiment-four-steps) · [Checklist](#submission-checklist-self-check-before-submitting) · [Concept wishlist](#concept-wishlist-any-field-is-welcome) · [FAQ](#faq)
 
 > **In one sentence:** an open collection of **interactive concept demos for everyone** — every idea that is "hard to get from text alone" deserves an HTML demo you can drag and spin yourself.
 >
@@ -69,15 +69,21 @@ Anna's Archive tried to **keep** existing books alive; we try to **make** confus
 
 ---
 
-## Try it online
+## How to use
+
+### Try it online
 
 **<https://goolw374-arch.github.io/html-concept-labs/>**
 
 Open the homepage and pick any experiment card. The footers of the five micro experiments link straight to the next stop.
 
+### Run locally
+
+- **Locally**: double-click any `.html` file. The five convexity experiments and the lite gradient demo work fully offline; the two lab suites load three.js 0.160.0 (jsDelivr) and Noto fonts (miaoda CDN) from the internet, and will ask you to refresh and retry if the network is unreachable.
+
 ---
 
-## What's inside
+## What's inside & repository layout
 
 Currently there is one theme — **convex optimization** — with **8 interactive experiments**: a 5-stop micro series on convexity (convex sets → convex functions → 3-D epigraphs → sublevel sets → properties of convex sets), 2 2-D/3-D lab suites (Geometry Lab, Gradient Descent Lab), and a zero-dependency "lite" gradient-iteration demo.
 
@@ -86,7 +92,37 @@ Currently there is one theme — **convex optimization** — with **8 interactiv
 - [**convex-optimization/**](./convex-optimization/) — the theme folder (GitHub renders its README automatically)
 - [Convex Optimization in detail · convex-optimization/README.md](./convex-optimization/README.md)
 
-> Convention: one folder in the repository root = one theme. Detailed listings live in that folder's own `README.md`; this page only keeps a short index.
+### Repository layout
+
+```
+html-concept-labs/
+├── index.html                        Landing page (GitHub Pages entry, cards link to all experiments)
+├── README.md                         This guide (Chinese main version)
+├── README.en.md / README.ja.md / README.de.md / README.fr.md   Translations (summary)
+├── LICENSE                           MIT licence
+├── .nojekyll                         Skip Jekyll build, serve static files as-is
+├── assets/
+│   ├── demo.gif                      Hero demo animation for README / homepage
+│   ├── annas-archive-farewell.jpg    Anna's Archive farewell notice screenshot (vision section)
+│   ├── zlibrary-tribute.jpg          Z-Library memorial banner for Anna's Archive (vision section)
+│   └── social-preview.png            Social preview cover (1280×640)
+├── .github/
+│   ├── ISSUE_TEMPLATE/               Issue forms: concept idea / correction / new experiment claim
+│   └── PULL_REQUEST_TEMPLATE.md      PR self-check list
+└── convex-optimization/              Theme: convex optimization
+    ├── README.md                     Theme guide and detailed listing
+    ├── 凸性实验/
+    │   ├── 01-凸集.html
+    │   ├── 02-凸函数.html
+    │   ├── 03-三维上图集.html
+    │   ├── 04-下水平集.html
+    │   └── 05-凸集性质.html
+    ├── 凸集与凸函数实验室.html
+    ├── 梯度下降实验室.html
+    └── 梯度迭代法.html
+```
+
+**Convention**: one folder in the root = one theme (`convex-optimization/` today; `physics/`, `computer-science/`, … tomorrow). A theme may contain sub-folders for a series; its detailed listing lives in its own `README.md` (see [`convex-optimization/README.md`](./convex-optimization/README.md)). **Adding a theme needs no configuration change** — after a push, GitHub Pages publishes automatically; just add an entry in `index.html` and the root README, and complete the theme's `README.md`.
 
 ---
 
@@ -166,44 +202,6 @@ The 8 existing experiments still have plenty of room to grow — feel free to cl
 
 ---
 
-## Repository layout
-
-```
-html-concept-labs/
-├── index.html                        Landing page (GitHub Pages entry, cards link to all experiments)
-├── README.md                         This guide (Chinese main version)
-├── README.en.md / README.ja.md / README.de.md / README.fr.md   Translations (summary)
-├── LICENSE                           MIT licence
-├── .nojekyll                         Skip Jekyll build, serve static files as-is
-├── assets/
-│   ├── demo.gif                      Hero demo animation for README / homepage
-│   ├── annas-archive-farewell.jpg    Anna's Archive farewell notice screenshot (vision section)
-│   ├── zlibrary-tribute.jpg          Z-Library memorial banner for Anna's Archive (vision section)
-│   └── social-preview.png            Social preview cover (1280×640)
-├── .github/
-│   ├── ISSUE_TEMPLATE/               Issue forms: concept idea / correction / new experiment claim
-│   └── PULL_REQUEST_TEMPLATE.md      PR self-check list
-└── convex-optimization/              Theme: convex optimization
-    ├── README.md                     Theme guide and detailed listing
-    ├── 凸性实验/
-    │   ├── 01-凸集.html
-    │   ├── 02-凸函数.html
-    │   ├── 03-三维上图集.html
-    │   ├── 04-下水平集.html
-    │   └── 05-凸集性质.html
-    ├── 凸集与凸函数实验室.html
-    ├── 梯度下降实验室.html
-    └── 梯度迭代法.html
-```
-
-**Convention**: one folder in the root = one theme (`convex-optimization/` today; `physics/`, `computer-science/`, … tomorrow). A theme may contain sub-folders for a series; its detailed listing lives in its own `README.md` (see [`convex-optimization/README.md`](./convex-optimization/README.md)). **Adding a theme needs no configuration change** — after a push, GitHub Pages publishes automatically; just add an entry in `index.html` and the root README, and complete the theme's `README.md`.
-
-## How to use
-
-- **Online**: open <https://goolw374-arch.github.io/html-concept-labs/> and enter from the homepage cards; experiments link to one another.
-- **Locally**: double-click any `.html` file. The five convexity experiments and the lite gradient demo work fully offline; the two lab suites load three.js 0.160.0 (jsDelivr) and Noto fonts (miaoda CDN) from the internet, and will ask you to refresh and retry if the network is unreachable.
-
----
 
 ## FAQ
 

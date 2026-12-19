@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#概念愿望单任何领域都欢迎)
 
-[在线体验](https://goolw374-arch.github.io/html-concept-labs/) · [愿景](#愿景知识共享推动知识共产) · [当前收录](#当前收录) · [参与共建](#参与共建) · [贡献流程](#贡献新实验四步提交) · [收录标准](#收录标准提交前自检) · [概念愿望单](#概念愿望单任何领域都欢迎) · [FAQ](#常见问题)
+[在线体验](https://goolw374-arch.github.io/html-concept-labs/) · [愿景](#愿景知识共享推动知识共产) · [使用方式](#使用方式) · [当前收录与仓库结构](#当前收录与仓库结构) · [参与共建](#参与共建) · [贡献流程](#贡献新实验四步提交) · [收录标准](#收录标准提交前自检) · [概念愿望单](#概念愿望单任何领域都欢迎) · [FAQ](#常见问题)
 
 > **一句话**：这是一个面向所有人的「交互式概念科普」合集——每个"光看文字很难懂"的概念，都值得拥有一个能亲手拖一拖、转一转的 HTML 演示。
 >
@@ -69,15 +69,22 @@
 
 ---
 
-## 在线体验
+## 使用方式
+
+### 在线体验
 
 **<https://goolw374-arch.github.io/html-concept-labs/>**
 
-打开首页，按卡片进入各个实验即可；5 个凸性微实验的页脚可以一路点「下一站」。
+打开首页，按卡片进入各个实验即可；5 个凸性微实验的页脚可以一路点「下一站」，各实验之间可互相跳转。
+
+### 本地运行
+
+- 双击任意 `.html` 即可打开。
+- 5 个凸性实验与简版梯度迭代法完全离线；两个综合实验室需联网加载 three.js 0.160.0（jsDelivr）与 Noto 字体（miaoda CDN），网络不可达时页面会提示刷新重试。
 
 ---
 
-## 当前收录
+## 当前收录与仓库结构
 
 目前收录 **凸优化（最优化方法）** 主题，共 **8 个交互实验**：5 站凸性微实验（凸集 → 凸函数 → 三维上图集 → 下水平集 → 凸集性质）、2 个 2D/3D 综合实验室（几何实验室、梯度下降实验室），以及 1 个零依赖的梯度迭代法简版。
 
@@ -86,7 +93,40 @@
 - [**convex-optimization/**](./convex-optimization/) —— 凸优化主题文件夹（GitHub 会自动展示其中的 README）
 - [凸优化篇详细说明 · convex-optimization/README.md](./convex-optimization/README.md)
 
-> 约定：根目录下一个文件夹 = 一个主题，每个主题的详细收录都写在该文件夹自己的 `README.md` 里；本页只做简要索引。
+### 仓库结构
+
+```
+html-concept-labs/
+├── index.html                        展示首页（GitHub Pages 入口，卡片直达全部实验）
+├── README.md                         本说明（简体中文主版本）
+├── README.en.md                      英文版 · English
+├── README.ja.md                      日本語版
+├── README.de.md                      Deutsch
+├── README.fr.md                      Français
+├── LICENSE                           MIT 许可证
+├── .nojekyll                         跳过 Jekyll 构建，原样发布静态文件
+├── assets/
+│   ├── demo.gif                      README / 首页首屏演示动图
+│   ├── annas-archive-farewell.jpg    安娜档案馆告别公告截图（愿景章节配图）
+│   ├── zlibrary-tribute.jpg          Z-Library 纪念安娜档案馆首页图（愿景章节配图）
+│   └── social-preview.png            社交分享封面图（1280×640）
+├── .github/
+│   ├── ISSUE_TEMPLATE/               Issue 表单：概念点子 / 纠错 / 新实验认领
+│   └── PULL_REQUEST_TEMPLATE.md      PR 自检清单
+└── convex-optimization/              主题：凸优化（最优化方法）
+    ├── README.md                     本主题详细说明与收录清单
+    ├── 凸性实验/
+    │   ├── 01-凸集.html
+    │   ├── 02-凸函数.html
+    │   ├── 03-三维上图集.html
+    │   ├── 04-下水平集.html
+    │   └── 05-凸集性质.html
+    ├── 凸集与凸函数实验室.html
+    ├── 梯度下降实验室.html
+    └── 梯度迭代法.html
+```
+
+**约定**：根目录下一个文件夹 = 一个主题（凸优化篇是 `convex-optimization/`，下一批可能是 `physics/`、`computer-science/`……）；主题内可再分系列子文件夹，主题的详细收录清单写在该文件夹自己的 `README.md` 里（如 [`convex-optimization/README.md`](./convex-optimization/README.md)）。**新增主题不需要改任何配置**，push 后 GitHub Pages 自动发布，只需在 `index.html` 与根 README 各加一行入口，并在主题文件夹里补齐 `README.md`。
 
 ---
 
@@ -163,48 +203,6 @@
 | **人文 / 社科 / 艺术** | 逻辑谬误、统计图表如何误导人、语义空间、音律与频率比、透视投影、色彩混合、博弈论中的纳什均衡 |
 
 （你的领域不在表里？那正好——开个 Issue 把它加上，这里就算正式开张了。）
-
----
-
-## 仓库结构
-
-```
-html-concept-labs/
-├── index.html                        展示首页（GitHub Pages 入口，卡片直达全部实验）
-├── README.md                         本说明（简体中文主版本）
-├── README.en.md                      英文版 · English
-├── README.ja.md                      日本語版
-├── README.de.md                      Deutsch
-├── README.fr.md                      Français
-├── LICENSE                           MIT 许可证
-├── .nojekyll                         跳过 Jekyll 构建，原样发布静态文件
-├── assets/
-│   ├── demo.gif                      README / 首页首屏演示动图
-│   ├── annas-archive-farewell.jpg    安娜档案馆告别公告截图（愿景章节配图）
-│   ├── zlibrary-tribute.jpg          Z-Library 纪念安娜档案馆首页图（愿景章节配图）
-│   └── social-preview.png            社交分享封面图（1280×640）
-├── .github/
-│   ├── ISSUE_TEMPLATE/               Issue 表单：概念点子 / 纠错 / 新实验认领
-│   └── PULL_REQUEST_TEMPLATE.md      PR 自检清单
-└── convex-optimization/              主题：凸优化（最优化方法）
-    ├── README.md                     本主题详细说明与收录清单
-    ├── 凸性实验/
-    │   ├── 01-凸集.html
-    │   ├── 02-凸函数.html
-    │   ├── 03-三维上图集.html
-    │   ├── 04-下水平集.html
-    │   └── 05-凸集性质.html
-    ├── 凸集与凸函数实验室.html
-    ├── 梯度下降实验室.html
-    └── 梯度迭代法.html
-```
-
-**约定**：根目录下一个文件夹 = 一个主题（凸优化篇是 `convex-optimization/`，下一批可能是 `physics/`、`computer-science/`……）；主题内可再分系列子文件夹，主题的详细收录清单写在该文件夹自己的 `README.md` 里（如 [`convex-optimization/README.md`](./convex-optimization/README.md)）。**新增主题不需要改任何配置**，push 后 GitHub Pages 自动发布，只需在 `index.html` 与根 README 各加一行入口，并在主题文件夹里补齐 `README.md`。
-
-## 使用方式
-
-- **在线**：打开 <https://goolw374-arch.github.io/html-concept-labs/>，从首页卡片进入；各实验之间可互相跳转。
-- **本地**：双击任意 `.html` 即可。5 个凸性实验与简版梯度迭代法完全离线；两个综合实验室需联网加载 three.js 0.160.0（jsDelivr）与 Noto 字体（miaoda CDN），网络不可达时页面会提示刷新重试。
 
 ---
 

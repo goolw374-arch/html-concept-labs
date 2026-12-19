@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#コンセプトウィッシュリストどの分野でも歓迎)
 
-[オンラインで試す](https://goolw374-arch.github.io/html-concept-labs/) · [ビジョン](#ビジョン知識共有から知識コモンズへ) · [現在の収録内容](#現在の収録内容) · [一緒につくる](#一緒につくる) · [4 ステップの投稿フロー](#新しい実験の投稿4ステップ) · [収録基準](#収録基準投稿前のセルフチェック) · [コンセプトウィッシュリスト](#コンセプトウィッシュリストどの分野でも歓迎) · [よくある質問](#よくある質問)
+[オンラインで試す](https://goolw374-arch.github.io/html-concept-labs/) · [ビジョン](#ビジョン知識共有から知識コモンズへ) · [使い方](#使い方) · [現在の収録内容とリポジトリ構成](#現在の収録内容とリポジトリ構成) · [一緒につくる](#一緒につくる) · [4 ステップの投稿フロー](#新しい実験の投稿4ステップ) · [収録基準](#収録基準投稿前のセルフチェック) · [コンセプトウィッシュリスト](#コンセプトウィッシュリストどの分野でも歓迎) · [よくある質問](#よくある質問)
 
 > **ひとことで言うと**：誰にでも開かれた「インタラクティブな概念の解説」コレクション——「文字だけで読むと分かりにくい」概念の一つひとつに、自分でドラッグしたり回したりできる HTML デモを用意する。
 >
@@ -69,15 +69,21 @@
 
 ---
 
-## オンラインで試す
+## 使い方
+
+### オンラインで試す
 
 **<https://goolw374-arch.github.io/html-concept-labs/>**
 
 ホームページを開き、カードをクリックして各実験へ。凸性の 5 つのミニ実験は、フッターの「次の駅」からそのまま次へ進めます。
 
+### ローカルで開く
+
+- **ローカル**：任意の `.html` をダブルクリックするだけ。凸性の 5 実験と簡易版・勾配反復法は完全にオフラインで動作します。2 つのラボは three.js 0.160.0（jsDelivr）と Noto フォント（miaoda CDN）をネットから読み込むため、接続できない場合はページに再読み込みを促すメッセージが出ます。
+
 ---
 
-## 現在の収録内容
+## 現在の収録内容とリポジトリ構成
 
 現在は **凸最適化（最適化手法）** というひとつのテーマで、**8 つのインタラクティブな実験**を収録しています：5 駅の凸性ミニシリーズ（凸集合 → 凸関数 → 3 次元エピグラフ → 下位集合 → 凸集合の性質）、2 つの 2D/3D ラボ（幾何ラボ、勾配降下ラボ）、そして依存ゼロの簡易版「勾配反復法」です。
 
@@ -86,7 +92,37 @@
 - [**convex-optimization/**](./convex-optimization/) —— 凸最適化のテーマフォルダー（GitHub が中の README を自動で表示します）
 - [凸最適化編の詳細・convex-optimization/README.md](./convex-optimization/README.md)
 
-> 取り決め：ルート直下のフォルダー 1 つ＝テーマ 1 つ。テーマの詳細な収録リストは、そのフォルダーの `README.md` に書きます。このページは簡潔な目次のみです。
+### リポジトリ構成
+
+```
+html-concept-labs/
+├── index.html                        トップページ（GitHub Pages の入口。カードから全実験へ）
+├── README.md                         この説明（中国語がメイン版）
+├── README.en.md / README.ja.md / README.de.md / README.fr.md  各言語版（概要）
+├── LICENSE                           MIT ライセンス
+├── .nojekyll                         Jekyll ビルドを省略し、静的ファイルをそのまま公開
+├── assets/
+│   ├── demo.gif                      README / トップページのデモアニメーション
+│   ├── annas-archive-farewell.jpg    アンナのアーカイブ別れの告知スクリーンショット（ビジョン章の挿絵）
+│   ├── zlibrary-tribute.jpg          Z-Library によるアンナのアーカイブ追悼バナー（ビジョン章の挿絵）
+│   └── social-preview.png            シェア用カバー画像（1280×640）
+├── .github/
+│   ├── ISSUE_TEMPLATE/               Issue テンプレート：アイデア／誤り報告／新実験の名乗り
+│   └── PULL_REQUEST_TEMPLATE.md      PR セルフチェックリスト
+└── convex-optimization/              テーマ：凸最適化（最適化手法）
+    ├── README.md                     テーマの詳細説明と収録リスト
+    ├── 凸性实验/
+    │   ├── 01-凸集.html
+    │   ├── 02-凸函数.html
+    │   ├── 03-三维上图集.html
+    │   ├── 04-下水平集.html
+    │   └── 05-凸集性质.html
+    ├── 凸集与凸函数实验室.html
+    ├── 梯度下降实验室.html
+    └── 梯度迭代法.html
+```
+
+**取り決め**：ルート直下のフォルダー 1 つ＝テーマ 1 つ（凸最適化編は `convex-optimization/`、次の候補は `physics/`、`computer-science/`……）。テーマ内はさらにシリーズ別のサブフォルダーに分けてもよく、テーマの詳細な収録リストはそのフォルダーの `README.md` に書きます（例：[`convex-optimization/README.md`](./convex-optimization/README.md)）。**新しいテーマの追加に設定変更は不要**で、push すれば GitHub Pages が自動公開します。`index.html` とルート README にそれぞれ 1 行入口を足し、テーマフォルダーに `README.md` を用意するだけです。
 
 ---
 
@@ -166,44 +202,6 @@
 
 ---
 
-## リポジトリ構成
-
-```
-html-concept-labs/
-├── index.html                        トップページ（GitHub Pages の入口。カードから全実験へ）
-├── README.md                         この説明（中国語がメイン版）
-├── README.en.md / README.ja.md / README.de.md / README.fr.md  各言語版（概要）
-├── LICENSE                           MIT ライセンス
-├── .nojekyll                         Jekyll ビルドを省略し、静的ファイルをそのまま公開
-├── assets/
-│   ├── demo.gif                      README / トップページのデモアニメーション
-│   ├── annas-archive-farewell.jpg    アンナのアーカイブ別れの告知スクリーンショット（ビジョン章の挿絵）
-│   ├── zlibrary-tribute.jpg          Z-Library によるアンナのアーカイブ追悼バナー（ビジョン章の挿絵）
-│   └── social-preview.png            シェア用カバー画像（1280×640）
-├── .github/
-│   ├── ISSUE_TEMPLATE/               Issue テンプレート：アイデア／誤り報告／新実験の名乗り
-│   └── PULL_REQUEST_TEMPLATE.md      PR セルフチェックリスト
-└── convex-optimization/              テーマ：凸最適化（最適化手法）
-    ├── README.md                     テーマの詳細説明と収録リスト
-    ├── 凸性实验/
-    │   ├── 01-凸集.html
-    │   ├── 02-凸函数.html
-    │   ├── 03-三维上图集.html
-    │   ├── 04-下水平集.html
-    │   └── 05-凸集性质.html
-    ├── 凸集与凸函数实验室.html
-    ├── 梯度下降实验室.html
-    └── 梯度迭代法.html
-```
-
-**取り決め**：ルート直下のフォルダー 1 つ＝テーマ 1 つ（凸最適化編は `convex-optimization/`、次の候補は `physics/`、`computer-science/`……）。テーマ内はさらにシリーズ別のサブフォルダーに分けてもよく、テーマの詳細な収録リストはそのフォルダーの `README.md` に書きます（例：[`convex-optimization/README.md`](./convex-optimization/README.md)）。**新しいテーマの追加に設定変更は不要**で、push すれば GitHub Pages が自動公開します。`index.html` とルート README にそれぞれ 1 行入口を足し、テーマフォルダーに `README.md` を用意するだけです。
-
-## 使い方
-
-- **オンライン**：<https://goolw374-arch.github.io/html-concept-labs/> を開き、トップページのカードから入る。各実験は互に行き来できます。
-- **ローカル**：任意の `.html` をダブルクリックするだけ。凸性の 5 実験と簡易版・勾配反復法は完全にオフラインで動作します。2 つのラボは three.js 0.160.0（jsDelivr）と Noto フォント（miaoda CDN）をネットから読み込むため、接続できない場合はページに再読み込みを促すメッセージが出ます。
-
----
 
 ## よくある質問
 

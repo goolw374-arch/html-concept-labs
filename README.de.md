@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-00806f?style=flat-square)](LICENSE)
 [![Any Discipline](https://img.shields.io/badge/disciplines-all%20welcome-7c3aed?style=flat-square)](#konzept-wunschliste-jedes-fach-willkommen)
 
-[Online ausprobieren](https://goolw374-arch.github.io/html-concept-labs/) · [Vision](#vision-wissen-teilen-wissensallmende-fördern) · [Was aktuell drin ist](#was-aktuell-drin-ist) · [Mitmachen](#mitmachen) · [Vier-Schritte-Ablauf](#neues-experiment-beitragen-vier-schritte) · [Kriterien](#aufnahmekriterien-selbstcheck-vor-dem-einreichen) · [Konzept-Wunschliste](#konzept-wunschliste-jedes-fach-willkommen) · [FAQ](#häufige-fragen)
+[Online ausprobieren](https://goolw374-arch.github.io/html-concept-labs/) · [Vision](#vision-wissen-teilen-wissensallmende-fördern) · [Verwendung](#verwendung) · [Inhalt & Repository-Struktur](#inhalt--repository-struktur) · [Mitmachen](#mitmachen) · [Vier-Schritte-Ablauf](#neues-experiment-beitragen-vier-schritte) · [Kriterien](#aufnahmekriterien-selbstcheck-vor-dem-einreichen) · [Konzept-Wunschliste](#konzept-wunschliste-jedes-fach-willkommen) · [FAQ](#häufige-fragen)
 
 > **In einem Satz:** eine offene Sammlung **interaktiver Konzept-Demos für alle** — jedes Thema, das „nur aus Text schwer zu verstehen“ ist, verdient eine HTML-Demo, die man selbst ziehen und drehen kann.
 >
@@ -69,15 +69,21 @@ Anna's Archive wollte vorhandene Bücher **erhalten**; wir wollen schwer verstä
 
 ---
 
-## Online ausprobieren
+## Verwendung
+
+### Online ausprobieren
 
 **<https://goolw374-arch.github.io/html-concept-labs/>**
 
 Öffne die Startseite und wähle eine Experiment-Karte. Die Fußzeilen der fünf Mikro-Experimente zur Konvexität führen direkt zur nächsten Station.
 
+### Lokal öffnen
+
+- **Lokal**: beliebige `.html` per Doppelklick öffnen. Die fünf Konvexitäts-Experimente und die Lite-Demo des Gradientenverfahrens laufen vollständig offline; die beiden Laborreihen laden three.js 0.160.0 (jsDelivr) und Noto-Schriften (miaoda-CDN) aus dem Netz und bitten bei fehlender Verbindung darum, die Seite neu zu laden.
+
 ---
 
-## Was aktuell drin ist
+## Inhalt & Repository-Struktur
 
 Derzeit gibt es ein Thema — **konvexe Optimierung** — mit **8 interaktiven Experimenten**: eine 5-stationige Mikro-Reihe zur Konvexität (konvexe Mengen → konvexe Funktionen → 3-D-Epigraph → Subniveaumengen → Eigenschaften konvexer Mengen), 2 2-D/3-D-Laborreihen (Geometrie-Labor, Gradientenabstieg-Labor) und eine abhängigkeitsfreie „Lite“-Demo des Gradientenverfahrens.
 
@@ -86,7 +92,37 @@ Derzeit gibt es ein Thema — **konvexe Optimierung** — mit **8 interaktiven E
 - [**convex-optimization/**](./convex-optimization/) — der Themenordner (GitHub zeigt dessen README automatisch an)
 - [Konvexe Optimierung im Detail · convex-optimization/README.md](./convex-optimization/README.md)
 
-> Konvention: ein Ordner im Wurzelverzeichnis = ein Thema. Die ausführliche Auflistung steht in der `README.md` dieses Ordners; diese Seite ist nur ein kurzer Überblick.
+### Repository-Struktur
+
+```
+html-concept-labs/
+├── index.html                        Startseite (GitHub-Pages-Einstieg, Karten führen zu allen Experimenten)
+├── README.md                         Diese Anleitung (chinesische Hauptversion)
+├── README.en.md / README.ja.md / README.de.md / README.fr.md   Übersetzungen (Zusammenfassung)
+├── LICENSE                           MIT-Lizenz
+├── .nojekyll                         Jekyll-Build überspringen, statische Dateien unverändert ausliefern
+├── assets/
+│   ├── demo.gif                      Demo-Animation für README / Startseite
+│   ├── annas-archive-farewell.jpg    Screenshot der Abschiedsmitteilung von Anna's Archive (Vision-Kapitel)
+│   ├── zlibrary-tribute.jpg          Z-Library-Gedenkbanner für Anna's Archive (Vision-Kapitel)
+│   └── social-preview.png            Vorschaubild fürs Teilen (1280×640)
+├── .github/
+│   ├── ISSUE_TEMPLATE/               Issue-Formulare: Konzeptidee / Korrektur / neues Experiment
+│   └── PULL_REQUEST_TEMPLATE.md      PR-Selbstcheckliste
+└── convex-optimization/              Thema: Konvexe Optimierung
+    ├── README.md                     Themenbeschreibung und ausführliche Liste
+    ├── 凸性实验/
+    │   ├── 01-凸集.html
+    │   ├── 02-凸函数.html
+    │   ├── 03-三维上图集.html
+    │   ├── 04-下水平集.html
+    │   └── 05-凸集性质.html
+    ├── 凸集与凸函数实验室.html
+    ├── 梯度下降实验室.html
+    └── 梯度迭代法.html
+```
+
+**Konvention**: ein Ordner im Wurzelverzeichnis = ein Thema (`convex-optimization/` heute; `physics/`, `computer-science/` … morgen). Innerhalb eines Themas sind Unterordner für Reihen möglich; die ausführliche Liste steht in der `README.md` des Themas (siehe [`convex-optimization/README.md`](./convex-optimization/README.md)). **Ein neues Thema braucht keine Konfigurationsänderung** — nach dem Push veröffentlicht GitHub Pages automatisch; bitte nur in `index.html` und im Wurzel-README je einen Eintrag ergänzen und die `README.md` im Themenordner vervollständigen.
 
 ---
 
@@ -166,44 +202,6 @@ Die 8 bestehenden Experimente können an vielen Stellen noch besser werden — m
 
 ---
 
-## Repository-Struktur
-
-```
-html-concept-labs/
-├── index.html                        Startseite (GitHub-Pages-Einstieg, Karten führen zu allen Experimenten)
-├── README.md                         Diese Anleitung (chinesische Hauptversion)
-├── README.en.md / README.ja.md / README.de.md / README.fr.md   Übersetzungen (Zusammenfassung)
-├── LICENSE                           MIT-Lizenz
-├── .nojekyll                         Jekyll-Build überspringen, statische Dateien unverändert ausliefern
-├── assets/
-│   ├── demo.gif                      Demo-Animation für README / Startseite
-│   ├── annas-archive-farewell.jpg    Screenshot der Abschiedsmitteilung von Anna's Archive (Vision-Kapitel)
-│   ├── zlibrary-tribute.jpg          Z-Library-Gedenkbanner für Anna's Archive (Vision-Kapitel)
-│   └── social-preview.png            Vorschaubild fürs Teilen (1280×640)
-├── .github/
-│   ├── ISSUE_TEMPLATE/               Issue-Formulare: Konzeptidee / Korrektur / neues Experiment
-│   └── PULL_REQUEST_TEMPLATE.md      PR-Selbstcheckliste
-└── convex-optimization/              Thema: Konvexe Optimierung
-    ├── README.md                     Themenbeschreibung und ausführliche Liste
-    ├── 凸性实验/
-    │   ├── 01-凸集.html
-    │   ├── 02-凸函数.html
-    │   ├── 03-三维上图集.html
-    │   ├── 04-下水平集.html
-    │   └── 05-凸集性质.html
-    ├── 凸集与凸函数实验室.html
-    ├── 梯度下降实验室.html
-    └── 梯度迭代法.html
-```
-
-**Konvention**: ein Ordner im Wurzelverzeichnis = ein Thema (`convex-optimization/` heute; `physics/`, `computer-science/` … morgen). Innerhalb eines Themas sind Unterordner für Reihen möglich; die ausführliche Liste steht in der `README.md` des Themas (siehe [`convex-optimization/README.md`](./convex-optimization/README.md)). **Ein neues Thema braucht keine Konfigurationsänderung** — nach dem Push veröffentlicht GitHub Pages automatisch; bitte nur in `index.html` und im Wurzel-README je einen Eintrag ergänzen und die `README.md` im Themenordner vervollständigen.
-
-## Verwendung
-
-- **Online**: <https://goolw374-arch.github.io/html-concept-labs/> öffnen und über die Karten der Startseite einsteigen; die Experimente verlinken sich gegenseitig.
-- **Lokal**: beliebige `.html` per Doppelklick öffnen. Die fünf Konvexitäts-Experimente und die Lite-Demo des Gradientenverfahrens laufen vollständig offline; die beiden Laborreihen laden three.js 0.160.0 (jsDelivr) und Noto-Schriften (miaoda-CDN) aus dem Netz und bitten bei fehlender Verbindung darum, die Seite neu zu laden.
-
----
 
 ## Häufige Fragen
 
