@@ -45,4 +45,4 @@
 
 ---
 
-[← 返回仓库总览](../README.md) · [参与共建](../README.md#参与共建) · [在线体验](https://goolw374-arch.github.io/html-concept-labs/)
+[← 返回仓库总览](../README.md) · [参与共建](../CONTRIBUTING.md) · [在线体验](https://goolw374-arch.github.io/html-concept-labs/)

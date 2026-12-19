@@ -30,7 +30,7 @@ body:
   - type: checkboxes
     id: rules
     attributes:
-      label: 提交前自检（详见 README「收录标准」）
+      label: 提交前自检（详见 CONTRIBUTING.md「收录标准」）
       options:
         - label: 单文件 HTML，CSS / JS 全部内联，双击可打开
         - label: 零外部依赖优先（确需 CDN 时仅用 jsDelivr 并注明）
