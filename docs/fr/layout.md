@@ -23,6 +23,7 @@ html-concept-labs/
 │   ├── demo.gif                      Animation de démo pour le README / la page d'accueil
 │   ├── annas-archive-farewell.jpg    Capture de la lettre d'adieu d'Anna's Archive (section vision)
 │   ├── zlibrary-tribute.jpg          Bannière de Z-Library en hommage à Anna's Archive (section vision)
+│   ├── anna-never-dies.jpg         Illustration de la vision dans le README : Anna's Archive « Anna never dies, anyone can be Anna. »
 │   └── social-preview.png            Image de partage (1280×640)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Formulaires d'Issue : idée de concept / correction / nouvelle expérience

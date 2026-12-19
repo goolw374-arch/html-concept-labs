@@ -29,6 +29,11 @@
 
 **知識は閉じ込めるものではない。理解する人が一人増えるたび、それを手にする人も一人増える。** 難しい概念を、無料で、オープンで、自由にコピーできるインタラクティブなデモにする——知識を共有し、誰もが知識の共同の担い手になれるように。
 
+<figure>
+  <img src="assets/anna-never-dies.jpg" alt="Z-Library のホームページに掲げられたアンナのアーカイブへの追悼バナー：Anna never dies, anyone can be Anna." width="320">
+  <figcaption>Z-Library がホームページに掲げたアンナのアーカイブへの追悼バナー「Anna never dies, anyone can be Anna.」（2026 年 12 月）</figcaption>
+</figure>
+
 [→ ビジョンの全文を読む：アンナのアーカイブから「知識コモンズ」まで](docs/ja/vision.md)
 
 ---

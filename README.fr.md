@@ -29,6 +29,11 @@ On y trouve aujourd'hui **8 expériences d'optimisation convexe**, mais ce n'est
 
 **Le savoir ne doit pas être enfermé. Chaque personne qui comprend un peu plus en devient un peu plus propriétaire.** Nous voulons transformer les concepts difficiles en démos interactives gratuites, ouvertes et librement copiables — pour que le savoir circule et que chacun·e puisse devenir le gardien du savoir.
 
+<figure>
+  <img src="assets/anna-never-dies.jpg" alt="Bannière commémorative sur la page d'accueil de Z-Library : Anna never dies, anyone can be Anna." width="320">
+  <figcaption>La bannière que Z-Library a affichée sur sa page d'accueil en hommage à Anna's Archive : « Anna never dies, anyone can be Anna. » (décembre 2026)</figcaption>
+</figure>
+
 [→ Lire la vision complète : d'Anna's Archive aux communs du savoir](docs/fr/vision.md)
 
 ---

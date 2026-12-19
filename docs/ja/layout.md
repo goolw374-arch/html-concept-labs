@@ -23,6 +23,7 @@ html-concept-labs/
 │   ├── demo.gif                      README / トップページのデモアニメーション
 │   ├── annas-archive-farewell.jpg    アンナのアーカイブ別れの告知スクリーンショット（ビジョン章の挿絵）
 │   ├── zlibrary-tribute.jpg          Z-Library によるアンナのアーカイブ追悼バナー（ビジョン章の挿絵）
+│   ├── anna-never-dies.jpg         README ビジョン章の挿絵：アンナのアーカイブ「Anna never dies, anyone can be Anna.」
 │   └── social-preview.png            シェア用カバー画像（1280×640）
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Issue テンプレート：アイデア／誤り報告／新実験の名乗り

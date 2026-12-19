@@ -29,6 +29,11 @@
 
 **知识不该被锁起来。多一个人看懂，就多一个人拥有。** 我们希望把难懂的概念做成免费、开放、可自由复制的交互演示，让知识被共享，也让每个人都成为知识的共同守护者。
 
+<figure>
+  <img src="assets/anna-never-dies.jpg" alt="Z-Library 首页为安娜档案馆挂出的纪念图：Anna never dies, anyone can be Anna." width="320">
+  <figcaption>Z-Library 首页为安娜档案馆挂出的纪念图：「Anna never dies, anyone can be Anna.」（2026-12）</figcaption>
+</figure>
+
 [→ 阅读完整的愿景：从安娜档案馆到「知识共产」](docs/zh/vision.md)
 
 ---

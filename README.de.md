@@ -29,6 +29,11 @@ Derzeit sind **8 Experimente zur konvexen Optimierung** enthalten — aber das h
 
 **Wissen gehört nicht eingesperrt. Mit jedem Menschen, der etwas versteht, gehört es einem mehr.** Wir wollen schwierige Konzepte in freie, offene, frei kopierbare interaktive Demos verwandeln — damit Wissen geteilt wird und jede und jeder zu einer Mitpflegerin oder einem Mitpfleger von Wissen werden kann.
 
+<figure>
+  <img src="assets/anna-never-dies.jpg" alt="Gedenkbanner auf der Startseite von Z-Library: Anna never dies, anyone can be Anna." width="320">
+  <figcaption>Das Gedenkbanner, das Z-Library auf seiner Startseite für Anna's Archive anbrachte: „Anna never dies, anyone can be Anna.“ (Dezember 2026)</figcaption>
+</figure>
+
 [→ Die vollständige Vision lesen: von Anna's Archive zur Wissensallmende](docs/de/vision.md)
 
 ---

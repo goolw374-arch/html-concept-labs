@@ -24,6 +24,7 @@ html-concept-labs/
 │   ├── demo.en.gif                   English hero demo used by README.en.md
 │   ├── annas-archive-farewell.jpg    Anna's Archive farewell notice screenshot (vision section)
 │   ├── zlibrary-tribute.jpg          Z-Library memorial banner for Anna's Archive (vision section)
+│   ├── anna-never-dies.jpg         Vision illustration in README: Anna's Archive “Anna never dies, anyone can be Anna.”
 │   └── social-preview.png            Social preview cover (1280×640)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Issue forms: concept idea / correction / new experiment claim

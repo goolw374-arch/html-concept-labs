@@ -26,6 +26,7 @@ html-concept-labs/
 │   ├── demo.gif                      README / 首页首屏演示动图
 │   ├── annas-archive-farewell.jpg    安娜档案馆告别公告截图（愿景章节配图）
 │   ├── zlibrary-tribute.jpg          Z-Library 纪念安娜档案馆首页图（愿景章节配图）
+│   ├── anna-never-dies.jpg         README 愿景章节配图：安娜档案馆「Anna never dies, anyone can be Anna.」
 │   └── social-preview.png            社交分享封面图（1280×640）
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Issue 表单：概念点子 / 纠错 / 新实验认领

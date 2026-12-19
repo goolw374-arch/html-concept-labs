@@ -29,6 +29,11 @@ Today it holds **8 experiments on convex optimization**, but it is **not only fo
 
 **Knowledge should not be locked away. Every extra person who understands owns a little more.** We want to turn hard concepts into free, open, freely copyable interactive demos — so knowledge is shared, and everyone can become a co-caretaker of it.
 
+<figure>
+  <img src="assets/anna-never-dies.jpg" alt="Memorial banner on Z-Library's homepage: Anna never dies, anyone can be Anna." width="320">
+  <figcaption>The memorial banner Z-Library put on its homepage for Anna's Archive: "Anna never dies, anyone can be Anna." (December 2026)</figcaption>
+</figure>
+
 [→ Read the full vision: from Anna's Archive to a knowledge commons](docs/en/vision.md)
 
 ---
