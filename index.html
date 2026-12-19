@@ -221,6 +221,43 @@ section.block{padding:44px 0 8px}
 .road .step.end{background:var(--teal-soft);border-color:#bfe8de;color:var(--teal)}
 .road .step.end b{color:var(--teal)}
 
+/* 参与共建 */
+.join{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:30px;align-items:center;
+  background:linear-gradient(135deg,#123469 0%,#1d4fb8 55%,#0d7f8f 100%);
+  color:#fff;border-radius:26px;padding:38px 40px;
+  box-shadow:0 22px 48px rgba(23,68,166,.26);
+}
+.join::after{
+  content:"";position:absolute;right:-80px;top:-90px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 68%);pointer-events:none;
+}
+.join::before{
+  content:"";position:absolute;left:36%;bottom:-120px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.10),rgba(255,255,255,0) 70%);pointer-events:none;
+}
+.join > *{position:relative;z-index:1}
+.join .kicker{display:block;font:600 11.5px/1 var(--mono);letter-spacing:.18em;color:rgba(255,255,255,.66);margin-bottom:10px}
+.join h2{font:800 clamp(22px,2.6vw,30px)/1.3 var(--serif);margin:0 0 10px;color:#fff;letter-spacing:.01em}
+.join p{margin:0 0 18px;color:rgba(255,255,255,.86);font-size:14px;line-height:1.9;max-width:40em}
+.join .domains{display:flex;flex-wrap:wrap;gap:7px}
+.join .domains span{font-size:12.5px;color:rgba(255,255,255,.92);background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;line-height:1.6}
+.join .acts{display:flex;flex-direction:column;gap:11px}
+.join .acts a{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:14.5px;font-weight:600;padding:14px 18px;border-radius:13px;
+  transition:transform .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.join .acts b{display:block;font-weight:700;line-height:1.5}
+.join .acts small{display:block;font-size:12px;font-weight:400;margin-top:2px;line-height:1.6}
+.join .acts a.primary{background:#fff;color:#1744a6;box-shadow:0 10px 24px rgba(4,20,60,.25)}
+.join .acts a.primary small{color:rgba(23,68,166,.64)}
+.join .acts a.primary:hover{transform:translateY(-1px)}
+.join .acts a.secondary{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.32);color:#fff}
+.join .acts a.secondary small{color:rgba(255,255,255,.68)}
+.join .acts a.secondary:hover{background:rgba(255,255,255,.18)}
+
 /* 页脚 */
 footer{margin-top:58px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
 footer .wrap{padding:28px 28px 40px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
@@ -242,6 +279,8 @@ footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
   .card.wide{flex-direction:column;align-items:flex-start}
   .card.wide .formula{white-space:normal}
   .card.big .split{grid-template-columns:1fr}
+  .join{grid-template-columns:1fr;padding:28px 24px;gap:22px}
+  .join .acts{width:100%}
 }
 @media (max-width:640px){
   .wrap{padding:0 18px}
@@ -273,6 +312,7 @@ footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
       <a href="#labs">综合实验室</a>
       <a href="#lite">简版</a>
       <a href="#route">学习路线</a>
+      <a href="#join">参与共建</a>
       <a class="ghost" href="https://github.com/goolw374-arch/html-concept-labs" target="_blank" rel="noopener">GitHub↗</a>
     </nav>
   </div>
@@ -529,17 +569,45 @@ footer .flinks a:hover{color:var(--blue);border-color:#b9cdea}
       </div>
     </div>
   </section>
+
+  <!-- ===== 参与共建 ===== -->
+  <section class="block" id="join">
+    <div class="wrap">
+      <div class="join">
+        <div>
+          <span class="kicker">JOIN IN · OPEN CONTRIBUTION</span>
+          <h2>这里不只有凸优化——<br>欢迎把任何领域的概念做进来</h2>
+          <p>
+            现有实验不是终点，仓库也不只属于发起者。发现笔误、想改交互、有更清楚的讲法，或者想亲手做一个新演示——哪怕只是提一个想法，都是共建的一部分。不会写代码也没关系：会提意见、会找反例，就很珍贵。
+          </p>
+          <div class="domains" aria-label="欢迎的领域">
+            <span>数学</span><span>物理</span><span>化学</span><span>生物 · 医学</span><span>计算机</span><span>经济 · 金融</span><span>工程 · 信号</span><span>人文 · 社科 · 艺术</span><span>你的领域 →</span>
+          </div>
+        </div>
+        <div class="acts">
+          <a class="primary" href="https://github.com/goolw374-arch/html-concept-labs/issues/new" target="_blank" rel="noopener">
+            <span><b>提一个概念点子</b><small>一句话就行：概念 + 为什么难懂</small></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="secondary" href="https://github.com/goolw374-arch/html-concept-labs#参与共建" target="_blank" rel="noopener">
+            <span><b>查看贡献指南与收录标准</b><small>四步提交 · 自检清单 · 概念愿望单</small></span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <div>
-      <p><strong>HTML 概念实验室</strong> · 单文件交互演示合集，当前主题：凸优化（最优化方法）。</p>
-      <p>8 个实验文件与原始《凸优化期末复习》资料逐字节一致，未作改动。</p>
+      <p><strong>HTML 概念实验室</strong> · 单文件交互演示合集，开放共建，欢迎任何领域的概念加入。</p>
+      <p>当前主题：凸优化（最优化方法）· 8 个实验与原始复习资料逐字节一致，未作改动。</p>
     </div>
     <div class="flinks">
       <a href="https://github.com/goolw374-arch/html-concept-labs" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-      <a href="README.md">README</a>
+      <a href="https://github.com/goolw374-arch/html-concept-labs#readme" target="_blank" rel="noopener">README · 贡献指南 ↗</a>
       <a href="#micro">回到顶部 ↑</a>
     </div>
   </div>
