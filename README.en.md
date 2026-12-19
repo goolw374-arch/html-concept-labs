@@ -17,7 +17,7 @@
 >
 > Today it holds **8 experiments on convex optimization**, but it is **not only for convex optimization**. Math, physics, chemistry, biology, medicine, computer science, economics, engineering, psychology, linguistics, art… concepts from **any discipline** are welcome — and you are invited to help maintain and improve it.
 
-![HTML Concept Labs demo: drag points A and B and watch whether the segment stays inside the set; click "circle" to see a counterexample instantly](assets/demo.gif)
+![HTML Concept Labs demo (English UI): drag points A and B and watch whether the segment stays inside the set; click "Circle" to see a counterexample instantly](assets/demo.en.gif)
 
 ---
 
@@ -103,6 +103,7 @@ html-concept-labs/
 ├── .nojekyll                         Skip Jekyll build, serve static files as-is
 ├── assets/
 │   ├── demo.gif                      Hero demo animation for README / homepage
+│   ├── demo.en.gif                   English hero demo used by README.en.md
 │   ├── annas-archive-farewell.jpg    Anna's Archive farewell notice screenshot (vision section)
 │   ├── zlibrary-tribute.jpg          Z-Library memorial banner for Anna's Archive (vision section)
 │   └── social-preview.png            Social preview cover (1280×640)
