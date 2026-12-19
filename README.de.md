@@ -44,6 +44,11 @@ Wir glauben an drei Dinge:
 
 Am 16. Dezember 2026 erklärte **Anna's Archive** sein Ende — einst nur einen Schritt entfernt davon, „die größte wirklich offene Bibliothek der Menschheitsgeschichte“ zu werden. Nach einer Reihe von Verfügungen und Urteilen kam das Team nicht einmal mehr an die eigenen Server und hinterließ nur einen Abschiedsbrief auf der Startseite. Es hatte unzähligen Studierenden, Forschenden und vergriffenen Büchern ein Zuhause gegeben — und war über Nacht unerreichbar geworden.
 
+<figure>
+  <img src="assets/annas-archive-farewell.jpg" alt="Screenshot der Abschiedsmitteilung auf der Startseite von Anna's Archive: The end of Anna's Archive" width="420">
+  <figcaption>Die Abschiedsmitteilung, die Anna's Archive auf seiner Startseite hinterließ (16. Dezember 2026)</figcaption>
+</figure>
+
 Das Ende macht traurig und nüchtern zugleich: **Sobald Wissen hinter einer Paywall, einer Mitgliedschaft oder den Servern eines einzelnen Unternehmens eingeschlossen ist, gehört es nicht mehr wirklich den Menschen, die es brauchen.** Das „Lesenkönnen“, das wir für selbstverständlich halten, ruht auf unzähligen Gesten des Wohlwollens und offenen Lizenzen; nimmt man sie weg, wird Wissen wieder zum Privileg weniger.
 
 Die Vision dieses Repositories ist deshalb einfach — **Wissen teilen**; und einen Schritt weiter: die **Wissensallmende (知识共产, Knowledge Commons)**, die wir voranbringen möchten:
@@ -167,6 +172,7 @@ html-concept-labs/
 ├── .nojekyll                         Jekyll-Build überspringen, statische Dateien unverändert ausliefern
 ├── assets/
 │   ├── demo.gif                      Demo-Animation für README / Startseite
+│   ├── annas-archive-farewell.jpg    Screenshot der Abschiedsmitteilung von Anna's Archive (Vision-Kapitel)
 │   └── social-preview.png            Vorschaubild fürs Teilen (1280×640)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/               Issue-Formulare: Konzeptidee / Korrektur / neues Experiment
