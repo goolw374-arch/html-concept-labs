@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#152c48;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1280px;padding:20px 4%;margin:auto}
 header,nav,.row,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;background:#2058cf;color:white;border-radius:10px;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
+header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
 a{text-decoration:none;color:#48617e}nav a,button,footer a{font:inherit;font-size:14px;padding:7px 13px;border:1px solid transparent;border-radius:9px;cursor:pointer}nav a:hover,button:hover,footer a:hover{background:#e2efff}button,footer a{background:white;color:inherit;border-color:#d4dfea}
 .active,button.active:hover{color:white;background:#2058cf}
 h1{font-size:clamp(23px,3vw,32px);margin:20px 0 4px;letter-spacing:1px}h1 span{color:#2058cf;margin-right:12px;font-family:Georgia}p{margin:4px 0 16px;color:#48617e}
@@ -21,24 +21,78 @@ label{display:block;margin:13px 0 0}output{font:bold 16px Consolas;color:#1c58c9
 #why{font-size:14px;border-top:1px solid #dde6f0;padding-top:13px}
 footer{margin:16px 0;color:#47617f;font-size:14px}footer a{color:#2058cf}
 details{background:white;border:1px solid #dbe5ef;border-radius:12px;padding:12px 17px;margin:10px 0}summary{cursor:pointer;font-weight:bold}details p{margin:10px 0}
+#langBtn{font-weight:700}
 @media(max-width:890px){article{grid-template-columns:100%}aside{border:0}nav{gap:4px}nav a,button{font-size:13px;padding:6px 8px}section{padding:10px}canvas{min-height:clamp(315px,74vw,435px)}main{padding:12px 3%}}
 </style>
-<main><header><b>凸性实验室</b><nav id="nav"></nav></header>
-<h1><span>04</span>给函数划一条高度线</h1><p>把所有函数值不超过 α 的输入收集起来，就得到下水平集。看图下方的绿色数轴，判断这些输入之间有没有缺口。</p>
-<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="下水平集交互图"></canvas><div id="hint">上下拖动橙色水平线　·　绿色表示满足 f(x) ≤ α 的部分</div></section>
+<main><header><b data-i18n="brand"></b><nav id="nav"></nav><button id="langBtn" title="Switch language / 切换语言"></button></header>
+<h1><span>04</span><span data-i18n="h1"></span></h1><p data-i18n="intro"></p>
+<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="下水平集交互图"></canvas><div id="hint" data-i18n="hint"></div></section>
 <aside><h2 id="title"></h2><div id="eq"></div><div id="controls"></div><div id="actions" class="bar"></div><div id="read" aria-live="polite"></div><div id="why"></div></aside></article>
-<footer><span>试一试　选双谷，把 α 从 0.50 提到 1.00。</span><a id="next"></a></footer>
-<details><summary>想一想　为什么凸函数的下水平集一定凸？</summary><p>若 f(a) ≤ α 且 f(b) ≤ α，由凸性，f((1 − λ)a + λb) ≤ (1 − λ)f(a) + λf(b) ≤ α。所以任意两个合格输入之间的所有输入也合格。</p></details>
+<footer><span data-i18n="footer"></span><a id="next"></a></footer>
+<details><summary data-i18n="thinkQ"></summary><p data-i18n="thinkA"></p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id),canvas=$('plot'),c=canvas.getContext('2d')
-const names=['凸集','凸函数','三维上图集','下水平集','凸集性质'],page=4-1
-const link=i=>'0'+(i+1)+'-'+names[i]+'.html'
+/* ---------- i18n ---------- */
+const I18N={
+zh:{
+docTitle:'下水平集 · 凸性实验',brand:'凸性实验室',
+navNames:['凸集','凸函数','三维上图集','下水平集','凸集性质'],
+h1:'给函数划一条高度线',
+intro:'把所有函数值不超过 α 的输入收集起来，就得到下水平集。看图下方的绿色数轴，判断这些输入之间有没有缺口。',
+hint:'上下拖动橙色水平线　·　绿色表示满足 f(x) ≤ α 的部分',
+footer:'试一试　选双谷，把 α 从 0.50 提到 1.00。',
+thinkQ:'想一想　为什么凸函数的下水平集一定凸？',
+thinkA:'若 f(a) ≤ α 且 f(b) ≤ α，由凸性，f((1 − λ)a + λb) ≤ (1 − λ)f(a) + λf(b) ≤ α。所以任意两个合格输入之间的所有输入也合格。',
+labels:['抛物线','双谷','三次函数','常数函数'],
+sliderLevel:'水平线高度 α',actReset:'重置',scan:'▶ 扫描',pause:'暂停',
+titles:['x² · 凸','(x² − 1)² · 非凸','x³ · 非凸','f(x) = 1 · 凸'],
+verdictSplit:'分成两部分，不是凸集',verdictOk:'当前下水平集是凸集',verdictEmpty:'空集也是凸集',
+axisLabel:'下水平集 · 满足条件的 x',
+reasons:[
+'抛物线的下水平集是空集、单点或区间。它们都是凸集。',
+'当 0 ≤ α < 1 时，两谷之间有缺口。把 α 提到 1，两段就会连成一个区间，但函数依然非凸。',
+'x³ 单调递增，所以每个下水平集都是左射线。但当 x < 0 时，二阶导数 6x < 0，所以它在实数轴上不凸。',
+'当 α < 1 时没有符合条件的点。达到 1 后，整个实数轴都满足条件。'],
+whySuffix:'凸函数的所有下水平集都是凸集。反过来只能推出函数是<b>拟凸函数</b>。',canvasAria:'下水平集交互图',
+next:'下一站',back:'回到'
+},
+en:{
+docTitle:'Sublevel Set · Convexity Labs',brand:'Convexity Labs',
+navNames:['Convex Set','Convex Function','3D Epigraph','Sublevel Set','Set Properties'],
+h1:'Draw a level line across the function',
+intro:'Collect all inputs with f(x) ≤ α to get the sublevel set. Check the green axis below for gaps between those inputs.',
+hint:'Drag the orange level line · green marks where f(x) ≤ α',
+footer:'Try the double valley and raise α from 0.50 to 1.00.',
+thinkQ:'Think: why are sublevel sets of a convex function always convex?',
+thinkA:'If f(a) ≤ α and f(b) ≤ α, convexity gives f((1−λ)a+λb) ≤ (1−λ)f(a)+λf(b) ≤ α. Every input between two qualifying inputs qualifies too.',
+labels:['Parabola','Double valley','Cubic','Constant'],
+sliderLevel:'Level α',actReset:'Reset',scan:'▶ Scan',pause:'Pause',
+titles:['x² · convex','(x² − 1)² · non-convex','x³ · non-convex','f(x) = 1 · convex'],
+verdictSplit:'Split in two parts: not convex',verdictOk:'Current sublevel set is convex',verdictEmpty:'The empty set is also convex',
+axisLabel:'Sublevel set · qualifying x',
+reasons:[
+"The parabola's sublevel set is empty, a singleton, or an interval — all convex.",
+'For 0 ≤ α < 1 there is a gap between valleys. Raise α to 1 and the two pieces merge into one interval, but the function stays non-convex.',
+'x³ is monotone, so every sublevel set is a left ray. But for x < 0 the second derivative 6x < 0, so it is not convex on ℝ.',
+'For α < 1 there are no qualifying points. At 1 the whole real line qualifies.'],
+whySuffix:'All sublevel sets of a convex function are convex. The converse only implies the function is <b>quasiconvex</b>.',canvasAria:'Sublevel set interactive plot',
+next:'Next',back:'Back'
+}
+}
+let L=localStorage.getItem('hcl-lang')||(/^en/i.test(navigator.language||'')?'en':'zh')
+const t=k=>(I18N[L][k]??k)
+function applyStatic(){document.documentElement.lang=L==='en'?'en':'zh-CN';document.title=t('docTitle');document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$('plot').setAttribute('aria-label',t('canvasAria'));$('langBtn').textContent=L==='zh'?'EN':'中'}
+$('langBtn').onclick=()=>{localStorage.setItem('hcl-lang',L==='zh'?'en':'zh');location.reload()}
+applyStatic()
+const files=['01-凸集.html','02-凸函数.html','03-三维上图集.html','04-下水平集.html','05-凸集性质.html']
+const names=t('navNames'),page=4-1
+const link=i=>files[i]
 names.forEach((n,i)=>$('nav').innerHTML+='<a class="'+(i===page?'active':'')+'" href="'+link(i)+'">0'+(i+1)+' '+n+'</a>')
-$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?'回到':'下一站')+'　'+names[(page+1)%names.length]+' →'
+$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?t('back'):t('next'))+'　'+names[(page+1)%names.length]+' →'
 const blue='#2058cf',teal='#008578',red='#d84b25',ink='#183655',orange='#ed681f',gray='#647e9c',pi=Math.PI
 let W,H,k=0,drag=null,frame=0
-const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
+const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,v)=>a+(b-a)*v,blend=(a,b,v)=>a.map((x,i)=>mix(x,b[i],v)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
 const samples=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n))
 function line(ps,color=ink,width=2,dash=[],fill=''){
  c.beginPath();for(const p of ps)c.lineTo(...p)
@@ -67,12 +121,12 @@ function report(title,eq,verdict,data,why,bad=false){
  $('title').textContent=title;$('eq').textContent=eq
  $('read').className=bad?'bad':'';$('read').innerHTML='<b>'+verdict+'</b>'+data;$('why').innerHTML=why
 }
-function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent='▶ 扫描'}
+function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent=t('scan')}
 function scan(id){
- const b=action('▶ 扫描',()=>{
- if(b.textContent==='暂停'){stop();return}
- b.textContent='暂停';const start=performance.now(),el=$(id)
- function tick(now){let t=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,t);draw();if(t<1)frame=requestAnimationFrame(tick);else stop()}
+ const b=action(t('scan'),()=>{
+ if(b.textContent===t('pause')){stop();return}
+ b.textContent=t('pause');const start=performance.now(),el=$(id)
+ function tick(now){let u=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,u);draw();if(u<1)frame=requestAnimationFrame(tick);else stop()}
  frame=requestAnimationFrame(tick)
  });b.id='play'
 }
@@ -114,8 +168,8 @@ const local=e=>[e.offsetX,e.offsetY]
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=begin(local(e))}
 canvas.onpointermove=e=>{if(drag!==null){move(local(e));draw()}}
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null
-const labels=['抛物线','双谷','三次函数','常数函数']
-slider('level','水平线高度 α',-1,3,.01,.5)
+const labels=t('labels')
+slider('level',t('sliderLevel'),-1,3,.01,.5)
 scan('level')
 function init(){$('level').value=k===2?0:.5}
 function begin(p){move(p);draw();return true}
@@ -133,13 +187,13 @@ function render(){
  if(k===3&&a>=1)ranges=[[-Infinity,Infinity]]
  const y=Y(-1.52)
  line([[X(-2.15),y],[X(2.15),y]],gray,1)
- text([W/2,y+25],'下水平集 · 满足条件的 x',gray,12)
+ text([W/2,y+25],t('axisLabel'),gray,12)
  c.save();c.beginPath();c.rect(X(-2.15),Y(3.6),X(2.15)-X(-2.15),Y(-1.2)-Y(3.6));c.clip()
- line(samples(400,t=>xy([4.3*t-2.15,f(4.3*t-2.15)])),blue,3)
+ line(samples(400,u=>xy([4.3*u-2.15,f(4.3*u-2.15)])),blue,3)
  for(const [l,r] of ranges){
  const lo=Math.max(-2.15,l),hi=Math.min(2.15,r)
  c.fillStyle='#03b49c1c';c.fillRect(X(lo),Y(a),X(hi)-X(lo),Y(-1.2)-Y(a))
- line(samples(180,t=>{let x=mix(lo,hi,t);return xy([x,f(x)])}),teal,4)
+ line(samples(180,u=>{let x=mix(lo,hi,u);return xy([x,f(x)])}),teal,4)
  }
  c.restore()
  line([[X(-2.15),Y(a)],[X(2.15),Y(a)]],orange,2.5,[8,4])
@@ -152,19 +206,14 @@ function render(){
  }else text([X(x<0?lo:hi),y],x<0?'←':'→',teal,19)
  }
  const notation=ranges.map(([l,r])=>l===r?'{'+fmt(l)+'}':(isFinite(l)?'['+fmt(l):'(−∞')+', '+(isFinite(r)?fmt(r)+']':'+∞)')).join(' ∪ ')||'∅'
- report(['x² · 凸','(x² − 1)² · 非凸','x³ · 非凸','f(x) = 1 · 凸'][k],'Sα = { x ∈ ℝ | f(x) ≤ α }',ranges.length>1?'分成两部分，不是凸集':ranges.length?'当前下水平集是凸集':'空集也是凸集','Sα = '+notation,[
- '抛物线的下水平集是空集、单点或区间。它们都是凸集。',
- '当 0 ≤ α < 1 时，两谷之间有缺口。把 α 提到 1，两段就会连成一个区间，但函数依然非凸。',
- 'x³ 单调递增，所以每个下水平集都是左射线。但当 x < 0 时，二阶导数 6x < 0，所以它在实数轴上不凸。',
- '当 α < 1 时没有符合条件的点。达到 1 后，整个实数轴都满足条件。'][k]+'<br><br>凸函数的所有下水平集都是凸集。反过来只能推出函数是<b>拟凸函数</b>。',ranges.length>1)
+ report(t('titles')[k],'Sα = { x ∈ ℝ | f(x) ≤ α }',ranges.length>1?t('verdictSplit'):ranges.length?t('verdictOk'):t('verdictEmpty'),'Sα = '+notation,t('reasons')[k]+'<br><br>'+t('whySuffix'),ranges.length>1)
 }
 
 labels.forEach((name,i)=>button('choices',name,()=>choose(i)))
-action('重置',()=>choose(k))
+action(t('actReset'),()=>choose(k))
 choose(0)
 new ResizeObserver(draw).observe(canvas)
 window.addEventListener('resize',draw)
 window.addEventListener('pageshow',draw)
 document.addEventListener('visibilitychange',draw)
 </script></html>
-
