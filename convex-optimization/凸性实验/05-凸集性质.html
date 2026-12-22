@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#152c48;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1280px;padding:20px 4%;margin:auto}
 header,nav,.row,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;background:#2058cf;color:white;border-radius:10px;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
+header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
 a{text-decoration:none;color:#48617e}nav a,button,footer a{font:inherit;font-size:14px;padding:7px 13px;border:1px solid transparent;border-radius:9px;cursor:pointer}nav a:hover,button:hover,footer a:hover{background:#e2efff}button,footer a{background:white;color:inherit;border-color:#d4dfea}
 .active,button.active:hover{color:white;background:#2058cf}
 h1{font-size:clamp(23px,3vw,32px);margin:20px 0 4px;letter-spacing:1px}h1 span{color:#2058cf;margin-right:12px;font-family:Georgia}p{margin:4px 0 16px;color:#48617e}
@@ -21,24 +21,104 @@ label{display:block;margin:13px 0 0}output{font:bold 16px Consolas;color:#1c58c9
 #why{font-size:14px;border-top:1px solid #dde6f0;padding-top:13px}
 footer{margin:16px 0;color:#47617f;font-size:14px}footer a{color:#2058cf}
 details{background:white;border:1px solid #dbe5ef;border-radius:12px;padding:12px 17px;margin:10px 0}summary{cursor:pointer;font-weight:bold}details p{margin:10px 0}
+#langBtn{font-weight:700}
 @media(max-width:890px){article{grid-template-columns:100%}aside{border:0}nav{gap:4px}nav a,button{font-size:13px;padding:6px 8px}section{padding:10px}canvas{min-height:clamp(315px,74vw,435px)}main{padding:12px 3%}}
 </style>
-<main><header><b>凸性实验室</b><nav id="nav"></nav></header>
-<h1><span>05</span>哪些操作能保持凸性？</h1><p>从连接两点出发，看看多个点如何生成凸包，两个凸集如何组合，以及图形变形后是否仍然凸。</p>
-<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="凸集性质交互图"></canvas><div id="hint">拖动蓝点 A、B　·　移动 λ 让 P 沿线段行走</div></section>
+<main><header><b data-i18n="brand"></b><nav id="nav"></nav><button id="langBtn" title="Switch language / 切换语言"></button></header>
+<h1><span>05</span><span data-i18n="h1"></span></h1><p data-i18n="intro"></p>
+<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="凸集性质交互图"></canvas><div id="hint" data-i18n="hint"></div></section>
 <aside><h2 id="title"></h2><div id="eq"></div><div id="controls"></div><div id="actions" class="bar"></div><div id="read" aria-live="polite"></div><div id="why"></div></aside></article>
-<footer><span>试一试　切换交集和并集，观察同一对圆盘。</span><a id="next"></a></footer>
-<details><summary>想一想　凸集一定是封闭的、有界的吗？</summary><p>都不一定。例如开圆盘不含边界，却仍然是凸集。半平面可以无限延伸，也仍然是凸集。凸性只要求任意两个集合内的点之间的整条线段都属于集合。</p></details>
+<footer><span data-i18n="footer"></span><a id="next"></a></footer>
+<details><summary data-i18n="thinkQ"></summary><p data-i18n="thinkA"></p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id),canvas=$('plot'),c=canvas.getContext('2d')
-const names=['凸集','凸函数','三维上图集','下水平集','凸集性质'],page=5-1
-const link=i=>'0'+(i+1)+'-'+names[i]+'.html'
+/* ---------- i18n ---------- */
+const I18N={
+zh:{
+docTitle:'凸集性质 · 凸性实验',brand:'凸性实验室',
+navNames:['凸集','凸函数','三维上图集','下水平集','凸集性质'],
+h1:'哪些操作能保持凸性？',
+intro:'从连接两点出发，看看多个点如何生成凸包，两个凸集如何组合，以及图形变形后是否仍然凸。',
+hint:'拖动蓝点 A、B　·　移动 λ 让 P 沿线段行走',
+footer:'试一试　切换交集和并集，观察同一对圆盘。',
+thinkQ:'想一想　凸集一定是封闭的、有界的吗？',
+thinkA:'都不一定。例如开圆盘不含边界，却仍然是凸集。半平面可以无限延伸，也仍然是凸集。凸性只要求任意两个集合内的点之间的整条线段都属于集合。',
+labels:['凸组合','交集','并集','仿射变换','直线截面'],
+sAB:'先从 A 走向 B',sQC:'再从 Q 走向 C',
+hint0:'拖动 A、B、C 改变凸包　·　滑动两次，定位 P',
+sDist:'两圆心距离 d',actTangent:'相切',hint12:'拖动右侧圆心，或切换交集与并集对照观察',
+sScale:'纵向缩放 s',sShear:'水平错切 a',actFlatten:'压成线段',hint3:'蓝色虚线是原图形　·　绿色是变换后的图形',
+sHeight:'水平直线高度 h',actToDisk:'换成圆盘',actToAnnulus:'换成圆环',hint4:'上下拖动橙色直线　·　粗绿线表示集合与直线的交集',
+actReset:'重置',
+cTitle:'有限个点的凸组合',cVerdict:'P 始终在三个点的凸包里',cData:'三个权重非负，和为 1。',
+cWhy:'先在 AB 上取 Q，再在 QC 上取 P。只要 A、B、C 属于同一个凸集，这两次连线就都留在集合中。<br><br>重复这个过程可推广到任意有限个点。所有凸组合构成的集合叫作<b>凸包</b>，它是包含这些点的最小凸集。',
+iTitle:'任意多个凸集的交集仍凸',iVerdictIn:'绿色公共部分是凸集',iVerdictPoint:'只剩一个点，仍是凸集',iVerdictEmpty:'交集为空集，仍是凸集',
+iData:'两圆盘的半径都是 1.5。圆心距离为 ',
+iWhy:'从交集中任取两点，它们同时属于每一个集合。每个集合都凸，所以整条线段也同时属于每一个集合。<br><br>这解释了为什么同时满足多个凸约束的可行域仍然凸。',
+uTitle:'两个凸集的并集未必凸',uVerdictOut:'中点 P 落在两个圆盘之外',uVerdictIn:'圆盘重合，并集是凸集',
+uDataOut:'P 到两个圆心的距离均为 √(1.5² + (d/2)²) > 1.5。',uDataIn:'试着增大圆心距离。',
+uWhy:'A、B 分别是两个等半径圆盘的最高点。只要圆心分开，它们连线的中点就不在并集中。<br><br>并集也可能凸。例如一个凸集完全包含另一个时，并集就是较大的凸集。',
+aTitle:'仿射变换保持凸性',aVerdictFlat:'压成线段后仍然凸',aVerdictOk:'变换后的平行四边形仍然凸',
+aData:'橙色线段是蓝色线段的像。',
+aWhy:'仿射变换可以平移、缩放、错切，也可以把图形压到更低维。它保持凸组合，即<br><br>T((1−λ)A + λB) = (1−λ)T(A) + λT(B)。<br><br>因此两端点变换后，连接它们的整条线段仍在像集中。',
+lTitle:'用直线检验凸性',lVerdictSplit:'交集断成两段，圆环非凸',lVerdictEmpty:'交集是空集',lVerdictPoint:'交集是一个点',lVerdictSeg:'交集是一条线段',
+lDataSplit:'红色虚线穿过中间的孔。',lDataOk:'这条直线没有给出反例。',
+lWhy:'一个集合是凸集，当且仅当它与<b>任意直线</b>的交集都是凸集。沿直线看，非空交集不能有缺口。<br><br>这里只扫描水平线。找到一条反例就够了，但只检查水平方向无法证明一般集合是凸集。',
+lSetAnnulus:'圆环',lSetDisk:'圆盘',
+eqInter:'C ∩ D = { x | x ∈ C 且 x ∈ D }',eqUnion:'C ∪ D = { x | x ∈ C 或 x ∈ D }',
+lSetPrefix:'当前集合为',lSetMid:'，直线 y = ',dotSuffix:'。',sep:'，',canvasAria:'凸集性质交互图',
+next:'下一站',back:'回到'
+},
+en:{
+docTitle:'Set Properties · Convexity Labs',brand:'Convexity Labs',
+navNames:['Convex Set','Convex Function','3D Epigraph','Sublevel Set','Set Properties'],
+h1:'Which operations preserve convexity?',
+intro:'Starting from joining two points, see how many points form a convex hull, how two convex sets combine, and whether a deformed shape stays convex.',
+hint:'Drag blue points A, B · move λ to slide P along the segment',
+footer:'Try switching intersection and union on the same pair of disks.',
+thinkQ:'Think: must a convex set be closed and bounded?',
+thinkA:'Neither. An open disk excludes the boundary yet stays convex; a half-plane extends infinitely and stays convex. Convexity only requires the whole segment between any two points to lie in the set.',
+labels:['Convex combo','Intersection','Union','Affine map','Line slice'],
+sAB:'First A to B',sQC:'Then Q to C',
+hint0:'Drag A, B, C to change the hull · slide twice to locate P',
+sDist:'Center distance d',actTangent:'Tangent',hint12:'Drag the right center, or toggle intersection/union to compare',
+sScale:'Vertical scale s',sShear:'Horizontal shear a',actFlatten:'Flatten to segment',hint3:'Blue dashed: original · green: transformed',
+sHeight:'Horizontal line height h',actToDisk:'Switch to disk',actToAnnulus:'Switch to annulus',hint4:'Drag the orange line · thick green is the intersection with the set',
+actReset:'Reset',
+cTitle:'Convex combination of finitely many points',cVerdict:'P always stays in the hull of the three points',cData:'Weights are nonnegative and sum to 1.',
+cWhy:'Take Q on AB, then P on QC. As long as A, B, C are in one convex set, both segments stay inside. Repeating this generalizes to any finite set; all convex combinations form the <b>convex hull</b>, the smallest convex set containing the points.',
+iTitle:'Intersection of any number of convex sets is convex',iVerdictIn:'The green overlap is convex',iVerdictPoint:'Only one point left, still convex',iVerdictEmpty:'Intersection is empty, still convex',
+iData:'Both disks have radius 1.5; center distance is ',
+iWhy:'Pick two points in the intersection; they belong to every set. Each set is convex, so the whole segment belongs to every set too. This explains why a feasible region satisfying multiple convex constraints stays convex.',
+uTitle:'The union of two convex sets need not be convex',uVerdictOut:'Midpoint P falls outside both disks',uVerdictIn:'Disks coincide; the union is convex',
+uDataOut:'P is √(1.5² + (d/2)²) > 1.5 from both centers.',uDataIn:'Try increasing the center distance.',
+uWhy:'A, B are the highest points of two equal-radius disks. Once centers separate, the segment midpoint leaves the union. The union can still be convex: if one set contains the other, the union is the larger convex set.',
+aTitle:'Affine maps preserve convexity',aVerdictFlat:'Still convex after flattening to a segment',aVerdictOk:'The transformed parallelogram stays convex',
+aData:'The orange segment is the image of the blue segment.',
+aWhy:'Affine maps translate, scale, shear, or flatten to lower dimension. They preserve convex combinations: <br><br>T((1−λ)A + λB) = (1−λ)T(A) + λT(B).<br><br>So after mapping endpoints, the whole segment stays in the image set.',
+lTitle:'Test convexity with a line',lVerdictSplit:'Intersection breaks in two: annulus non-convex',lVerdictEmpty:'Intersection is empty',lVerdictPoint:'Intersection is a single point',lVerdictSeg:'Intersection is a segment',
+lDataSplit:'The red dashed line crosses the central hole.',lDataOk:'This line gives no counterexample.',
+lWhy:'A set is convex iff its intersection with <b>every line</b> is convex. Along a line, a nonempty intersection cannot have a gap. <br><br>Here only horizontal lines are scanned; one counterexample suffices, but checking only horizontals cannot prove general convexity.',
+lSetAnnulus:'annulus',lSetDisk:'disk',
+eqInter:'C ∩ D = { x | x ∈ C and x ∈ D }',eqUnion:'C ∪ D = { x | x ∈ C or x ∈ D }',
+lSetPrefix:'Current set: ',lSetMid: ', line y = ',dotSuffix:'.',sep:', ',canvasAria:'Convex set properties interactive plot',
+next:'Next',back:'Back'
+}
+}
+let L=localStorage.getItem('hcl-lang')||(/^en/i.test(navigator.language||'')?'en':'zh')
+const t=k=>(I18N[L][k]??k)
+function applyStatic(){document.documentElement.lang=L==='en'?'en':'zh-CN';document.title=t('docTitle');document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$('plot').setAttribute('aria-label',t('canvasAria'));$('langBtn').textContent=L==='zh'?'EN':'中'}
+$('langBtn').onclick=()=>{localStorage.setItem('hcl-lang',L==='zh'?'en':'zh');location.reload()}
+applyStatic()
+const files=['01-凸集.html','02-凸函数.html','03-三维上图集.html','04-下水平集.html','05-凸集性质.html']
+const names=t('navNames'),page=5-1
+const link=i=>files[i]
 names.forEach((n,i)=>$('nav').innerHTML+='<a class="'+(i===page?'active':'')+'" href="'+link(i)+'">0'+(i+1)+' '+n+'</a>')
-$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?'回到':'下一站')+'　'+names[(page+1)%names.length]+' →'
+$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?t('back'):t('next'))+'　'+names[(page+1)%names.length]+' →'
 const blue='#2058cf',teal='#008578',red='#d84b25',ink='#183655',orange='#ed681f',gray='#647e9c',pi=Math.PI
 let W,H,k=0,drag=null,frame=0
-const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
+const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,v)=>a+(b-a)*v,blend=(a,b,v)=>a.map((x,i)=>mix(x,b[i],v)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
 const samples=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n))
 function line(ps,color=ink,width=2,dash=[],fill=''){
  c.beginPath();for(const p of ps)c.lineTo(...p)
@@ -67,15 +147,7 @@ function report(title,eq,verdict,data,why,bad=false){
  $('title').textContent=title;$('eq').textContent=eq
  $('read').className=bad?'bad':'';$('read').innerHTML='<b>'+verdict+'</b>'+data;$('why').innerHTML=why
 }
-function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent='▶ 扫描'}
-function scan(id){
- const b=action('▶ 扫描',()=>{
- if(b.textContent==='暂停'){stop();return}
- b.textContent='暂停';const start=performance.now(),el=$(id)
- function tick(now){let t=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,t);draw();if(t<1)frame=requestAnimationFrame(tick);else stop()}
- frame=requestAnimationFrame(tick)
- });b.id='play'
-}
+function stop(){cancelAnimationFrame(frame)}
 function choose(i){
  stop();k=i;Array.from($('choices').children).forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',i===j)})
  init();draw()
@@ -114,31 +186,30 @@ const local=e=>[e.offsetX,e.offsetY]
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=begin(local(e))}
 canvas.onpointermove=e=>{if(drag!==null){move(local(e));draw()}}
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null
-const labels=['凸组合','交集','并集','仿射变换','直线截面']
+const labels=t('labels')
 let points,distance=1.8,ring=true
 function init(){
  $('controls').replaceChildren();$('actions').replaceChildren()
  if(k===0){
  points=[[-1.9,-1.15],[1.65,-.9],[.45,1.65]]
- slider('t','先从 A 走向 B',0,1,.01,.45)
- slider('u','再从 Q 走向 C',0,1,.01,.35)
- $('hint').textContent='拖动 A、B、C 改变凸包　·　滑动两次，定位 P'
+ slider('t',t('sAB'),0,1,.01,.45)
+ slider('u',t('sQC'),0,1,.01,.35)
+ $('hint').textContent=t('hint0')
  }else if(k<3){
- slider('t','两圆心距离 d',0,3.6,.01,distance)
- action('相切',()=>{stop();$('t').value=3;draw()})
- $('hint').textContent='拖动右侧圆心，或切换交集与并集对照观察'
+ slider('t',t('sDist'),0,3.6,.01,distance)
+ action(t('actTangent'),()=>{stop();$('t').value=3;draw()})
+ $('hint').textContent=t('hint12')
  }else if(k===3){
- slider('t','纵向缩放 s',-1,1.5,.01,.65)
- slider('u','水平错切 a',-1,1,.01,.55)
- action('压成线段',()=>{stop();$('t').value=0;draw()})
- $('hint').textContent='蓝色虚线是原图形　·　绿色是变换后的图形'
+ slider('t',t('sScale'),-1,1.5,.01,.65)
+ slider('u',t('sShear'),-1,1,.01,.55)
+ action(t('actFlatten'),()=>{stop();$('t').value=0;draw()})
+ $('hint').textContent=t('hint3')
  }else{
- slider('t','水平直线高度 h',-2.3,2.3,.01,.45)
- action(ring?'换成圆盘':'换成圆环',e=>{ring=!ring;e.target.textContent=ring?'换成圆盘':'换成圆环';draw()})
- $('hint').textContent='上下拖动橙色直线　·　粗绿线表示集合与直线的交集'
+ slider('t',t('sHeight'),-2.3,2.3,.01,.45)
+ action(ring?t('actToDisk'):t('actToAnnulus'),e=>{ring=!ring;e.target.textContent=ring?t('actToDisk'):t('actToAnnulus');draw()})
+ $('hint').textContent=t('hint4')
  }
- scan('t')
- action('重置',()=>{distance=1.8;ring=true;choose(k)})
+ action(t('actReset'),()=>{distance=1.8;ring=true;choose(k)})
  canvas.style.cursor=k===3?'default':'grab'
 }
 function begin(p){
@@ -156,19 +227,19 @@ function circle(x,r){
  c.moveTo(X(x+r),Y(0));c.arc(X(x),Y(0),X(r)-X(0),0,2*pi)
 }
 function render(){
- const t=val('t')
+ const sv=val('t')
  if(k===0){
  axes(-2.65,2.65,-2.15,2.15,true)
- const [A,B,C]=points,u=val('u'),Q=blend(A,B,t),P=blend(Q,C,u)
+ const [A,B,C]=points,uv=val('u'),Q=blend(A,B,sv),P=blend(Q,C,uv)
  line([...points,A].map(xy),blue,2,[],'#3f8dfa26')
  line([Q,C].map(xy),teal,2,[6,4])
  points.forEach((p,i)=>dot(xy(p),blue,'ABC'[i],8))
  dot(xy(Q),teal,'Q',6,20);dot(xy(P),orange,'P',7)
- report('有限个点的凸组合','P = αA + βB + γC','P 始终在三个点的凸包里','α = '+fmt((1-t)*(1-u))+'，β = '+fmt(t*(1-u))+'，γ = '+fmt(u)+'<br>三个权重非负，和为 1。','先在 AB 上取 Q，再在 QC 上取 P。只要 A、B、C 属于同一个凸集，这两次连线就都留在集合中。<br><br>重复这个过程可推广到任意有限个点。所有凸组合构成的集合叫作<b>凸包</b>，它是包含这些点的最小凸集。')
+ report(t('cTitle'),'P = αA + βB + γC',t('cVerdict'),'α = '+fmt((1-sv)*(1-uv))+t('sep')+'β = '+fmt(sv*(1-uv))+t('sep')+'γ = '+fmt(uv)+'<br>'+t('cData'),t('cWhy'))
  }else if(k<3){
- distance=t
+ distance=sv
  axes(-3.55,3.55,-2,2,true)
- const d=t/2,r=1.5,join=k===2
+ const d=sv,r=1.5,join=k===2
  for(const sign of [-1,1]){
  c.beginPath();circle(sign*d,r);c.strokeStyle=sign<0?blue:'#8253c6';c.lineWidth=2;c.stroke()
  if(join){c.fillStyle='#24b99c36';c.fill()}
@@ -182,34 +253,34 @@ function render(){
  dot(xy([0,y]),teal,'A');dot(xy([0,-y]),teal,'B',7,20)
  }else if(d===r)dot(xy([0,0]),teal,'P')
  else text([W/2,Y(.8)],'∅',gray,20)
- report('任意多个凸集的交集仍凸','C ∩ D = { x | x ∈ C 且 x ∈ D }',d<r?'绿色公共部分是凸集':d===r?'只剩一个点，仍是凸集':'交集为空集，仍是凸集','两圆盘的半径都是 1.5。圆心距离为 '+fmt(t)+'。','从交集中任取两点，它们同时属于每一个集合。每个集合都凸，所以整条线段也同时属于每一个集合。<br><br>这解释了为什么同时满足多个凸约束的可行域仍然凸。')
+ report(t('iTitle'),t('eqInter'),d<r?t('iVerdictIn'):d===r?t('iVerdictPoint'):t('iVerdictEmpty'),t('iData')+fmt(sv)+t('dotSuffix'),t('iWhy'))
  }else{
  const y=r,gap=d>0
  line([xy([-d,y]),xy([d,y])],red,3,[6,4])
  if(gap){dot(xy([-d,y]),blue,'A',7);dot(xy([d,y]),'#8253c6','B',7)}
  dot(xy([0,y]),gap?red:teal,'P',5,20)
- report('两个凸集的并集未必凸','C ∪ D = { x | x ∈ C 或 x ∈ D }',gap?'中点 P 落在两个圆盘之外':'圆盘重合，并集是凸集',gap?'P 到两个圆心的距离均为 √(1.5² + (d/2)²) > 1.5。':'试着增大圆心距离。','A、B 分别是两个等半径圆盘的最高点。只要圆心分开，它们连线的中点就不在并集中。<br><br>并集也可能凸。例如一个凸集完全包含另一个时，并集就是较大的凸集。',gap)
+ report(t('uTitle'),t('eqUnion'),gap?t('uVerdictOut'):t('uVerdictIn'),gap?t('uDataOut'):t('uDataIn'),t('uWhy'),gap)
  }
  }else if(k===3){
  axes(-3,3,-2.2,2.2,true)
- const a=val('u'),map=([x,y])=>[x+a*y+.45,t*y]
+ const a=val('u'),map=([x,y])=>[x+a*y+.45,sv*y]
  const box=[[-1.3,-1],[1.3,-1],[1.3,1],[-1.3,1],[-1.3,-1]]
- line(box.map(xy),blue,2,[6,5]);line(box.map(map).map(xy),teal,t===0?5:2,[],'#14ac9330')
+ line(box.map(xy),blue,2,[6,5]);line(box.map(map).map(xy),teal,sv===0?5:2,[],'#14ac9330')
  const seg=[[-1,.7],[1,-.6]]
  line(seg.map(xy),blue,2,[5,5]);line(seg.map(map).map(xy),orange,3)
  seg.forEach((p,i)=>{dot(xy(p),blue,'AB'[i],6);dot(xy(map(p)),orange,'AB'[i]+'′',6,20)})
- report('仿射变换保持凸性','T(x, y) = (x + ay + 0.45, sy)',t===0?'压成线段后仍然凸':'变换后的平行四边形仍然凸','橙色线段是蓝色线段的像。','仿射变换可以平移、缩放、错切，也可以把图形压到更低维。它保持凸组合，即<br><br>T((1−λ)A + λB) = (1−λ)T(A) + λT(B)。<br><br>因此两端点变换后，连接它们的整条线段仍在像集中。')
+ report(t('aTitle'),'T(x, y) = (x + ay + 0.45, sy)',sv===0?t('aVerdictFlat'):t('aVerdictOk'),t('aData'),t('aWhy'))
  }else{
  axes(-2.75,2.75,-2.45,2.45,true)
  c.beginPath();circle(0,2);if(ring)circle(0,1)
  c.fillStyle='#3f8dfa26';c.fill('evenodd');c.strokeStyle=blue;c.lineWidth=2;c.stroke()
- line([xy([-2.6,t]),xy([2.6,t])],orange,2)
- const y=Math.abs(t),r=Math.sqrt(Math.max(0,4-y*y)),l=Math.sqrt(Math.max(0,1-y*y)),split=ring&&y<1
+ line([xy([-2.6,sv]),xy([2.6,sv])],orange,2)
+ const y=Math.abs(sv),r=Math.sqrt(Math.max(0,4-y*y)),l=Math.sqrt(Math.max(0,1-y*y)),split=ring&&y<1
  if(y<=2)for(const [a,b] of split?[[-r,-l],[l,r]]:[[-r,r]]){
- line([xy([a,t]),xy([b,t])],teal,6);for(const x of [a,b])dot(xy([x,t]),teal,'',5)
+ line([xy([a,sv]),xy([b,sv])],teal,6);for(const x of [a,b])dot(xy([x,sv]),teal,'',5)
  }
- if(split)line([xy([-l,t]),xy([l,t])],red,3,[5,5])
- report('用直线检验凸性','当前集合为'+(ring?'圆环':'圆盘')+'，直线 y = '+fmt(t),split?'交集断成两段，圆环非凸':y>2?'交集是空集':y===2?'交集是一个点':'交集是一条线段',split?'红色虚线穿过中间的孔。':'这条直线没有给出反例。','一个集合是凸集，当且仅当它与<b>任意直线</b>的交集都是凸集。沿直线看，非空交集不能有缺口。<br><br>这里只扫描水平线。找到一条反例就够了，但只检查水平方向无法证明一般集合是凸集。',split)
+ if(split)line([xy([-l,sv]),xy([l,sv])],red,3,[5,5])
+ report(t('lTitle'),t('lSetPrefix')+(ring?t('lSetAnnulus'):t('lSetDisk'))+t('lSetMid')+fmt(sv),split?t('lVerdictSplit'):y>2?t('lVerdictEmpty'):y===2?t('lVerdictPoint'):t('lVerdictSeg'),split?t('lDataSplit'):t('lDataOk'),t('lWhy'),split)
  }
 }
 labels.forEach((name,i)=>button('choices',name,()=>choose(i)))
@@ -219,4 +290,3 @@ window.addEventListener('resize',draw)
 window.addEventListener('pageshow',draw)
 document.addEventListener('visibilitychange',draw)
 </script></html>
-
