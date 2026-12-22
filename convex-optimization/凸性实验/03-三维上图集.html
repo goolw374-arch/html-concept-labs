@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#152c48;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1280px;padding:20px 4%;margin:auto}
 header,nav,.row,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;background:#2058cf;color:white;border-radius:10px;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
+header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
 a{text-decoration:none;color:#48617e}nav a,button,footer a{font:inherit;font-size:14px;padding:7px 13px;border:1px solid transparent;border-radius:9px;cursor:pointer}nav a:hover,button:hover,footer a:hover{background:#e2efff}button,footer a{background:white;color:inherit;border-color:#d4dfea}
 .active,button.active:hover{color:white;background:#2058cf}
 h1{font-size:clamp(23px,3vw,32px);margin:20px 0 4px;letter-spacing:1px}h1 span{color:#2058cf;margin-right:12px;font-family:Georgia}p{margin:4px 0 16px;color:#48617e}
@@ -21,24 +21,80 @@ label{display:block;margin:13px 0 0}output{font:bold 16px Consolas;color:#1c58c9
 #why{font-size:14px;border-top:1px solid #dde6f0;padding-top:13px}
 footer{margin:16px 0;color:#47617f;font-size:14px}footer a{color:#2058cf}
 details{background:white;border:1px solid #dbe5ef;border-radius:12px;padding:12px 17px;margin:10px 0}summary{cursor:pointer;font-weight:bold}details p{margin:10px 0}
+#langBtn{font-weight:700}
 @media(max-width:890px){article{grid-template-columns:100%}aside{border:0}nav{gap:4px}nav a,button{font-size:13px;padding:6px 8px}section{padding:10px}canvas{min-height:clamp(315px,74vw,435px)}main{padding:12px 3%}}
 </style>
-<main><header><b>凸性实验室</b><nav id="nav"></nav></header>
-<h1><span>03</span>把曲面上方的空间也算进去</h1><p>上图集 epi f = { (x, y, z) | z ≥ f(x, y) }。把两端抬离曲面，再看连接它们的线段会不会穿到曲面下方。</p>
-<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="三维上图集交互图"></canvas><div id="hint">拖动旋转　·　正对截面可看清高度差　·　俯视可看方向</div></section>
+<main><header><b data-i18n="brand"></b><nav id="nav"></nav><button id="langBtn" title="Switch language / 切换语言"></button></header>
+<h1><span>03</span><span data-i18n="h1"></span></h1><p data-i18n="intro"></p>
+<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="三维上图集交互图"></canvas><div id="hint" data-i18n="hint"></div></section>
 <aside><h2 id="title"></h2><div id="eq"></div><div id="controls"></div><div id="actions" class="bar"></div><div id="read" aria-live="polite"></div><div id="why"></div></aside></article>
-<footer><span>试一试　选马鞍面，正对截面，把方向从 90° 调到 0°。</span><a id="next"></a></footer>
-<details><summary>想一想　为什么只看曲面上的点还不够？</summary><p>凸函数的图像本身未必是凸集。例如抛物线上两个不同点之间的弦通常悬在图像上方。把上方空间也包含进来，弦才落在集合里。反过来，上图集若凸，取边界上任意两个点，就得到凸函数的弦线不等式。</p></details>
+<footer><span data-i18n="footer"></span><a id="next"></a></footer>
+<details><summary data-i18n="thinkQ"></summary><p data-i18n="thinkA"></p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id),canvas=$('plot'),c=canvas.getContext('2d')
-const names=['凸集','凸函数','三维上图集','下水平集','凸集性质'],page=3-1
-const link=i=>'0'+(i+1)+'-'+names[i]+'.html'
+/* ---------- i18n ---------- */
+const I18N={
+zh:{
+docTitle:'三维上图集 · 凸性实验',brand:'凸性实验室',
+navNames:['凸集','凸函数','三维上图集','下水平集','凸集性质'],
+h1:'把曲面上方的空间也算进去',
+intro:'上图集 epi f = { (x, y, z) | z ≥ f(x, y) }。把两端抬离曲面，再看连接它们的线段会不会穿到曲面下方。',
+hint:'拖动旋转　·　正对截面可看清高度差　·　俯视可看方向',
+footer:'试一试　选马鞍面，正对截面，把方向从 90° 调到 0°。',
+thinkQ:'想一想　为什么只看曲面上的点还不够？',
+thinkA:'凸函数的图像本身未必是凸集。例如抛物线上两个不同点之间的弦通常悬在图像上方。把上方空间也包含进来，弦才落在集合里。反过来，上图集若凸，取边界上任意两个点，就得到凸函数的弦线不等式。',
+labels:['圆碗','狭谷','马鞍面'],
+sliderAngle:'截面方向 θ',sliderLift:'端点抬高量 h',sliderPos:'线段位置 λ',
+act3D:'三维',actTop:'俯视',actFace:'正对截面',actReset:'重置',
+strongTag:'强凸函数',weakTag:'非凸函数',
+verdictIn:'P 在上图集内（含边界）',verdictOut:'P 低于曲面，构成反例',
+dataGap:'P 的高度 − 曲面高度 = ',dataSec:'沿截面的二阶导数 = ',
+reasons:[
+'各个方向的二阶导数都是 1。',
+'方向从 0° 转到 90°，二阶导数从 0.6 变为 6。两者都为正，所以狭谷仍然强凸。',
+'沿 x 方向向上弯，沿 y 方向向下弯。取 θ = 90°、h = 0 就能找到反例。'],
+whySuffix:'上图集包含曲面及其上方的所有点。绿色只画出其中一个竖直截面。函数凸，当且仅当上图集凸。',
+capLine:'蓝线为截面曲线　橙线连接上图集中的两点',secLabel:'上图集的截面',canvasAria:'三维上图集交互图',
+next:'下一站',back:'回到'
+},
+en:{
+docTitle:'3D Epigraph · Convexity Labs',brand:'Convexity Labs',
+navNames:['Convex Set','Convex Function','3D Epigraph','Sublevel Set','Set Properties'],
+h1:'Include the space above the surface',
+intro:'Epigraph epi f = { (x, y, z) | z ≥ f(x, y) }. Lift the endpoints off the surface and see whether the segment joining them dips below it.',
+hint:'Drag to rotate · face the cross-section to see height gaps · top view shows directions',
+footer:'Try the saddle: face the cross-section and turn the direction from 90° to 0°.',
+thinkQ:'Think: why are points on the surface alone not enough?',
+thinkA:'The graph of a convex function need not be a convex set; a chord between two distinct parabola points usually floats above the graph. Including the space above is what puts the chord inside the set. Conversely, if the epigraph is convex, two boundary points yield the chord inequality for a convex function.',
+labels:['Bowl','Narrow valley','Saddle'],
+sliderAngle:'Section direction θ',sliderLift:'Endpoint lift h',sliderPos:'Segment position λ',
+act3D:'3D',actTop:'Top',actFace:'Face section',actReset:'Reset',
+strongTag:'strongly convex',weakTag:'non-convex',
+verdictIn:'P is inside the epigraph (boundary included)',verdictOut:'P lies below the surface, a counterexample',
+dataGap:'P height − surface height = ',dataSec:'Second derivative along section = ',
+reasons:[
+'Second derivative is 1 in every direction.',
+'Turning from 0° to 90°, the second derivative goes from 0.6 to 6. Both positive, so the valley is still strongly convex.',
+'Curves up along x and down along y. Set θ = 90°, h = 0 to find the counterexample.'],
+whySuffix:'The epigraph contains the surface and every point above it. Green shows one vertical section. A function is convex iff its epigraph is convex.',
+capLine:'Blue: section curve · orange: segment between two epigraph points',secLabel:'Epigraph cross-section',canvasAria:'3-D epigraph interactive plot',
+next:'Next',back:'Back'
+}
+}
+let L=localStorage.getItem('hcl-lang')||(/^en/i.test(navigator.language||'')?'en':'zh')
+const t=k=>(I18N[L][k]??k)
+function applyStatic(){document.documentElement.lang=L==='en'?'en':'zh-CN';document.title=t('docTitle');document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$('plot').setAttribute('aria-label',t('canvasAria'));$('langBtn').textContent=L==='zh'?'EN':'中'}
+$('langBtn').onclick=()=>{localStorage.setItem('hcl-lang',L==='zh'?'en':'zh');location.reload()}
+applyStatic()
+const files=['01-凸集.html','02-凸函数.html','03-三维上图集.html','04-下水平集.html','05-凸集性质.html']
+const names=t('navNames'),page=3-1
+const link=i=>files[i]
 names.forEach((n,i)=>$('nav').innerHTML+='<a class="'+(i===page?'active':'')+'" href="'+link(i)+'">0'+(i+1)+' '+n+'</a>')
-$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?'回到':'下一站')+'　'+names[(page+1)%names.length]+' →'
+$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?t('back'):t('next'))+'　'+names[(page+1)%names.length]+' →'
 const blue='#2058cf',teal='#008578',red='#d84b25',ink='#183655',orange='#ed681f',gray='#647e9c',pi=Math.PI
 let W,H,k=0,drag=null,frame=0
-const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
+const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,v)=>a+(b-a)*v,blend=(a,b,v)=>a.map((x,i)=>mix(x,b[i],v)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
 const samples=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n))
 function line(ps,color=ink,width=2,dash=[],fill=''){
  c.beginPath();for(const p of ps)c.lineTo(...p)
@@ -67,12 +123,12 @@ function report(title,eq,verdict,data,why,bad=false){
  $('title').textContent=title;$('eq').textContent=eq
  $('read').className=bad?'bad':'';$('read').innerHTML='<b>'+verdict+'</b>'+data;$('why').innerHTML=why
 }
-function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent='▶ 扫描'}
+function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent=t('scan')}
 function scan(id){
- const b=action('▶ 扫描',()=>{
- if(b.textContent==='暂停'){stop();return}
- b.textContent='暂停';const start=performance.now(),el=$(id)
- function tick(now){let t=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,t);draw();if(t<1)frame=requestAnimationFrame(tick);else stop()}
+ const b=action(t('scan'),()=>{
+ if(b.textContent===t('pause')){stop();return}
+ b.textContent=t('pause');const start=performance.now(),el=$(id)
+ function tick(now){let u=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,u);draw();if(u<1)frame=requestAnimationFrame(tick);else stop()}
  frame=requestAnimationFrame(tick)
  });b.id='play'
 }
@@ -114,14 +170,14 @@ const local=e=>[e.offsetX,e.offsetY]
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=begin(local(e))}
 canvas.onpointermove=e=>{if(drag!==null){move(local(e));draw()}}
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null
-const labels=['圆碗','狭谷','马鞍面']
+const labels=t('labels')
 let yaw,pitch,side
-slider('angle','截面方向 θ',0,180,1,0)
-slider('lift','端点抬高量 h',0,1.5,.01,0)
-slider('t','线段位置 λ',0,1,.01,.5)
-action('三维',()=>{side=false;yaw=-.48;pitch=.54;draw()})
-action('俯视',()=>{side=false;yaw=0;pitch=pi/2;draw()})
-action('正对截面',()=>{side=true;draw()})
+slider('angle',t('sliderAngle'),0,180,1,0)
+slider('lift',t('sliderLift'),0,1.5,.01,0)
+slider('t',t('sliderPos'),0,1,.01,.5)
+action(t('act3D'),()=>{side=false;yaw=-.48;pitch=.54;draw()})
+action(t('actTop'),()=>{side=false;yaw=0;pitch=pi/2;draw()})
+action(t('actFace'),()=>{side=true;draw()})
 function init(){
  yaw=-.48;pitch=.54;side=false
  $('angle').value=k===2?90:0;$('t').value=.5;$('lift').value=0
@@ -129,22 +185,22 @@ function init(){
 function begin(p){side=false;return [p,yaw,pitch]}
 function move(p){yaw=drag[1]+(p[0]-drag[0][0])*.01;pitch=clip(drag[2]+(p[1]-drag[0][1])*.009,0,pi/2)}
 function render(){
- const theta=val('angle')*pi/180,h=val('lift'),t=val('t'),u=Math.cos(theta),v=Math.sin(theta)
+ const theta=val('angle')*pi/180,h=val('lift'),u=val('t'),co2=Math.cos(theta),v=Math.sin(theta)
  if(side){yaw=-theta;pitch=0}
- const [a,b]=[[1,1],[.6,6],[1,-1]][k],f=(x,y)=>(a*x*x+b*y*y)/2,D=a*u*u+b*v*v
+ const [a,b]=[[1,1],[.6,6],[1,-1]][k],f=(x,y)=>(a*x*x+b*y*y)/2,D=a*co2*co2+b*v*v
  const co=Math.cos(yaw),si=Math.sin(yaw),s=Math.sin(pitch),q=Math.cos(pitch)
  const zs=[1.05,.48,1.04][k]
  const roof=Math.max(1.125*D+h+.4,2/zs)
- const base=side?1.5*Math.abs(u*si+v*co)*s:1.55*s
- const high=Math.max(base+q*zs*1.21*Math.max(a,b),1.5*Math.abs(u*si+v*co)*s+q*zs*roof)
+ const base=side?1.5*Math.abs(co2*si+v*co)*s:1.55*s
+ const high=Math.max(base+q*zs*1.21*Math.max(a,b),1.5*Math.abs(co2*si+v*co)*s+q*zs*roof)
  const low=base+q*zs*1.21*Math.max(0,-b)
  const scale=Math.min((W-52)/3.8,(H-82)/(high+low))
  function proj([x,y,z]){
  return [W/2+scale*(x*co-y*si),H/2+scale*((high-low)/2-(x*si+y*co)*s-z*zs*q)]
  }
- const pos=r=>[r*u,r*v,D*r*r/2],A=pos(-1.3),B=pos(1.3)
+ const pos=r=>[r*co2,r*v,D*r*r/2],A=pos(-1.3),B=pos(1.3)
  A[2]+=h;B[2]+=h
- const P=blend(A,B,t),F=pos(1.3*(2*t-1)),gap=P[2]-F[2],ok=gap>=-1e-9
+ const P=blend(A,B,u),F=pos(1.3*(2*u-1)),gap=P[2]-F[2],ok=gap>=-1e-9
  if(!side){
  for(let i=0;i<3;i++){
  const p=[0,0,0];p[i]=i===2?2.1/zs:1.86
@@ -169,25 +225,24 @@ function render(){
  for(const face of faces)line([...face.points,face.points[0]],'#18708f44',.8,[],face.z<0?'#9778d966':'#33b8e156')
  }
  const cut=samples(100,r=>proj(pos(3*r-1.5)))
- const top=r=>proj([r*u,r*v,roof])
+ const top=r=>proj([r*co2,r*v,roof])
  const area=[...cut,top(1.5),top(-1.5),cut[0]]
  line(area,'#009b8338',1,[],'#00b38b20')
- if(side){text(top(0),'上图集的截面',teal);line([proj([-1.6*u,-1.6*v,0]),proj([1.6*u,1.6*v,0])],gray,1,[5,4])}
+ if(side){text(top(0),t('secLabel'),teal);line([proj([-1.6*co2,-1.6*v,0]),proj([1.6*co2,1.6*v,0])],gray,1,[5,4])}
  line(cut,blue,3)
  for(let p of [A,B])line([proj(p),proj([p[0],p[1],p[2]-h])],gray,2,[4,3])
  line([proj(A),proj(B)],orange,3)
  line([proj(P),proj(F)],ok?teal:red,4,[4,3])
  dot(proj(A),orange,'A');dot(proj(B),orange,'B');dot(proj(F),blue,'',5);dot(proj(P),ok?teal:red,'P',6,20)
- text([W/2,H-12],'蓝线为截面曲线　橙线连接上图集中的两点',gray,12)
- report(labels[k]+' · '+(k===2?'非凸函数':'强凸函数'),['f = (x² + y²)/2','f = 0.3x² + 3y²','f = (x² − y²)/2'][k],ok?'P 在上图集内（含边界）':'P 低于曲面，构成反例','P 的高度 − 曲面高度 = '+fmt(gap)+'<br>沿截面的二阶导数 = '+fmt(D),['各个方向的二阶导数都是 1。','方向从 0° 转到 90°，二阶导数从 0.6 变为 6。两者都为正，所以狭谷仍然强凸。','沿 x 方向向上弯，沿 y 方向向下弯。取 θ = 90°、h = 0 就能找到反例。'][k]+'<br><br>上图集包含曲面及其上方的所有点。绿色只画出其中一个竖直截面。函数凸，当且仅当上图集凸。',!ok)
+ text([W/2,H-12],t('capLine'),gray,12)
+ report(labels[k]+' · '+(k===2?t('weakTag'):t('strongTag')),['f = (x² + y²)/2','f = 0.3x² + 3y²','f = (x² − y²)/2'][k],ok?t('verdictIn'):t('verdictOut'),t('dataGap')+fmt(gap)+'<br>'+t('dataSec')+fmt(D),t('reasons')[k]+'<br><br>'+t('whySuffix'),!ok)
 }
 
 labels.forEach((name,i)=>button('choices',name,()=>choose(i)))
-action('重置',()=>choose(k))
+action(t('actReset'),()=>choose(k))
 choose(0)
 new ResizeObserver(draw).observe(canvas)
 window.addEventListener('resize',draw)
 window.addEventListener('pageshow',draw)
 document.addEventListener('visibilitychange',draw)
 </script></html>
-
