@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#152c48;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1280px;padding:20px 4%;margin:auto}
 header,nav,.row,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;background:#2058cf;color:white;border-radius:10px;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
+header{border-bottom:1px solid #d7e1ef;padding-bottom:15px}header b{font-size:18px}header b:before{content:'∩';display:inline-grid;place-items:center;width:36px;height:36px;font:bold 28px Georgia;margin-right:10px}
 a{text-decoration:none;color:#48617e}nav a,button,footer a{font:inherit;font-size:14px;padding:7px 13px;border:1px solid transparent;border-radius:9px;cursor:pointer}nav a:hover,button:hover,footer a:hover{background:#e2efff}button,footer a{background:white;color:inherit;border-color:#d4dfea}
 .active,button.active:hover{color:white;background:#2058cf}
 h1{font-size:clamp(23px,3vw,32px);margin:20px 0 4px;letter-spacing:1px}h1 span{color:#2058cf;margin-right:12px;font-family:Georgia}p{margin:4px 0 16px;color:#48617e}
@@ -21,21 +21,78 @@ label{display:block;margin:13px 0 0}output{font:bold 16px Consolas;color:#1c58c9
 #why{font-size:14px;border-top:1px solid #dde6f0;padding-top:13px}
 footer{margin:16px 0;color:#47617f;font-size:14px}footer a{color:#2058cf}
 details{background:white;border:1px solid #dbe5ef;border-radius:12px;padding:12px 17px;margin:10px 0}summary{cursor:pointer;font-weight:bold}details p{margin:10px 0}
+#langBtn{font-weight:700}
 @media(max-width:890px){article{grid-template-columns:100%}aside{border:0}nav{gap:4px}nav a,button{font-size:13px;padding:6px 8px}section{padding:10px}canvas{min-height:clamp(315px,74vw,435px)}main{padding:12px 3%}}
 </style>
-<main><header><b>凸性实验室</b><nav id="nav"></nav></header>
-<h1><span>01</span>两点之间，能一直走直线吗？</h1><p>在集合里任取两点 A、B，如果连接它们的整条线段都留在集合里，这个集合就是凸集。</p>
-<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="凸集交互图"></canvas><div id="hint">拖动蓝点 A、B　·　移动 λ 让 P 沿线段行走</div></section>
+<main><header><b data-i18n="brand"></b><nav id="nav"></nav><button id="langBtn" title="Switch language / 切换语言"></button></header>
+<h1><span>01</span><span data-i18n="h1"></span></h1><p data-i18n="intro"></p>
+<article><section><div class="bar" id="choices"></div><canvas id="plot" aria-label="凸集交互图"></canvas><div id="hint" data-i18n="hint"></div></section>
 <aside><h2 id="title"></h2><div id="eq"></div><div id="controls"></div><div id="actions" class="bar"></div><div id="read" aria-live="polite"></div><div id="why"></div></aside></article>
-<footer><span>试一试　从圆盘切到圆周，观察中点去了哪里。</span><a id="next"></a></footer>
-<details><summary>想一想　只有一个点的集合是凸集吗？</summary><p>是。只能两次选择同一个点，得到的线段也只有这一个点。空集也没有违反定义的点对，所以同样是凸集。</p></details>
+<footer><span data-i18n="footer"></span><a id="next"></a></footer>
+<details><summary data-i18n="thinkQ"></summary><p data-i18n="thinkA"></p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id),canvas=$('plot'),c=canvas.getContext('2d')
-const names=['凸集','凸函数','三维上图集','下水平集','凸集性质'],page=1-1
-const link=i=>'0'+(i+1)+'-'+names[i]+'.html'
+/* ---------- i18n ---------- */
+const I18N={
+zh:{
+docTitle:'凸集 · 凸性实验',brand:'凸性实验室',
+navNames:['凸集','凸函数','三维上图集','下水平集','凸集性质'],
+h1:'两点之间，能一直走直线吗？',
+intro:'在集合里任取两点 A、B，如果连接它们的整条线段都留在集合里，这个集合就是凸集。',
+hint:'拖动蓝点 A、B　·　移动 λ 让 P 沿线段行走',
+footer:'试一试　从圆盘切到圆周，观察中点去了哪里。',
+thinkQ:'想一想　只有一个点的集合是凸集吗？',
+thinkA:'是。只能两次选择同一个点，得到的线段也只有这一个点。空集也没有违反定义的点对，所以同样是凸集。',
+labels:['圆盘','矩形','圆环','L 形','圆周'],
+sliderPos:'线段位置 λ',actNew:'换一对点',actReset:'重置',scan:'▶ 扫描',pause:'暂停',
+convexTag:'凸集',nonConvexTag:'非凸集',
+verdictIn:'整条线段都在集合里',verdictOut:'红色虚线给出了反例',
+inSet:'属于',outSet:'不属于',pIn:'当前 P 属于这个集合。',pOut:'当前 P 不属于这个集合。',canvasAria:'凸集交互图',
+reasons:[
+'圆盘包含内部和边界。任意两点的加权平均到圆心的距离，都不会超过半径。',
+'两个坐标分别落在固定区间里。取加权平均后，它们仍在原来的区间里。',
+'中心的孔不属于集合。连接孔两侧的点，线段会穿过空白区域。',
+'两条臂各自都是凸集，合在一起却留下缺口。凸集的并集未必凸。',
+'集合只包含蓝色圆周。两个不同端点之间的弦，除端点外都在集合之外。'],
+whySuffix:'一个反例就能否定凸性。要证明凸性，必须对任意 A、B 和所有 λ ∈ [0, 1] 成立。',
+next:'下一站',back:'回到'
+},
+en:{
+docTitle:'Convex Set · Convexity Labs',brand:'Convexity Labs',
+navNames:['Convex Set','Convex Function','3D Epigraph','Sublevel Set','Set Properties'],
+h1:'Can you walk in a straight line between two points?',
+intro:'Pick any two points A, B in a set. If the whole segment joining them stays inside the set, it is a convex set.',
+hint:'Drag blue points A, B · move λ to slide P along the segment',
+footer:'Try switching from the disk to the circle and see where the midpoint goes.',
+thinkQ:'Think: is a singleton a convex set?',
+thinkA:'Yes. Both choices must be the same point, so the segment is just that single point. The empty set has no pair violating the definition, so it is convex too.',
+labels:['Disk','Rectangle','Annulus','L-shape','Circle'],
+sliderPos:'Segment position λ',actNew:'New pair',actReset:'Reset',scan:'▶ Scan',pause:'Pause',
+convexTag:'convex set',nonConvexTag:'non-convex set',
+verdictIn:'The whole segment stays in the set',verdictOut:'The red dashed line gives a counterexample',
+inSet:'belongs to',outSet:'is not in',pIn:'Current point P belongs to this set.',pOut:'Current point P is not in this set.',canvasAria:'Convex set interactive plot',
+reasons:[
+'The disk includes interior and boundary. The weighted average of any two points is never farther from the center than the radius.',
+'Each coordinate lies in a fixed interval; their weighted average stays in that same interval.',
+'The central hole is excluded. A segment joining points on opposite sides passes through the gap.',
+'Each arm is convex, but together they leave a gap. The union of convex sets need not be convex.',
+'The set is only the blue circumference. A chord between two distinct endpoints lies outside the set except at the endpoints.'],
+whySuffix:'A single counterexample disproves convexity. Proving it requires the claim to hold for every A, B and all λ ∈ [0, 1].',
+next:'Next',back:'Back'
+}
+}
+let L=localStorage.getItem('hcl-lang')||(/^en/i.test(navigator.language||'')?'en':'zh')
+const t=k=>(I18N[L][k]??k)
+function applyStatic(){document.documentElement.lang=L==='en'?'en':'zh-CN';document.title=t('docTitle');document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$('plot').setAttribute('aria-label',t('canvasAria'));$('langBtn').textContent=L==='zh'?'EN':'中'}
+$('langBtn').onclick=()=>{localStorage.setItem('hcl-lang',L==='zh'?'en':'zh');location.reload()}
+applyStatic()
+/* ---------- nav ---------- */
+const files=['01-凸集.html','02-凸函数.html','03-三维上图集.html','04-下水平集.html','05-凸集性质.html']
+const names=t('navNames'),page=0
+const link=i=>files[i]
 names.forEach((n,i)=>$('nav').innerHTML+='<a class="'+(i===page?'active':'')+'" href="'+link(i)+'">0'+(i+1)+' '+n+'</a>')
-$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?'回到':'下一站')+'　'+names[(page+1)%names.length]+' →'
+$('next').href=link((page+1)%names.length);$('next').textContent=(page===names.length-1?t('back'):t('next'))+'　'+names[(page+1)%names.length]+' →'
 const blue='#2058cf',teal='#008578',red='#d84b25',ink='#183655',orange='#ed681f',gray='#647e9c',pi=Math.PI
 let W,H,k=0,drag=null,frame=0
 const fmt=x=>(Math.abs(x)<.00001?0:x).toFixed(2),mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),clip=(x,l,r)=>Math.min(r,Math.max(l,x))
@@ -67,12 +124,12 @@ function report(title,eq,verdict,data,why,bad=false){
  $('title').textContent=title;$('eq').textContent=eq
  $('read').className=bad?'bad':'';$('read').innerHTML='<b>'+verdict+'</b>'+data;$('why').innerHTML=why
 }
-function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent='▶ 扫描'}
+function stop(){cancelAnimationFrame(frame);if($('play'))$('play').textContent=t('scan')}
 function scan(id){
- const b=action('▶ 扫描',()=>{
- if(b.textContent==='暂停'){stop();return}
- b.textContent='暂停';const start=performance.now(),el=$(id)
- function tick(now){let t=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,t);draw();if(t<1)frame=requestAnimationFrame(tick);else stop()}
+ const b=action(t('scan'),()=>{
+ if(b.textContent===t('pause')){stop();return}
+ b.textContent=t('pause');const start=performance.now(),el=$(id)
+ function tick(now){let u=Math.min(1,(now-start)/5500);el.value=mix(+el.min,+el.max,u);draw();if(u<1)frame=requestAnimationFrame(tick);else stop()}
  frame=requestAnimationFrame(tick)
  });b.id='play'
 }
@@ -114,10 +171,10 @@ const local=e=>[e.offsetX,e.offsetY]
 canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=begin(local(e))}
 canvas.onpointermove=e=>{if(drag!==null){move(local(e));draw()}}
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null
-const labels=['圆盘','矩形','圆环','L 形','圆周']
+const labels=t('labels')
 let A,B
-slider('t','线段位置 λ',0,1,.01,.5);scan('t')
-action('换一对点',()=>{
+slider('t',t('sliderPos'),0,1,.01,.5);scan('t')
+action(t('actNew'),()=>{
  stop()
  function point(){
  if(k===4){let u=Math.random()*2*pi;return [2*Math.cos(u),2*Math.sin(u)]}
@@ -147,7 +204,7 @@ function render(){
  else{c.arc(X(0),Y(0),X(2)-X(0),0,2*pi);if(k===2){c.moveTo(X(1),Y(0));c.arc(X(0),Y(0),X(1)-X(0),0,2*pi)}}
  if(k!==4){c.fillStyle='#3f8dfa30';c.fill('evenodd')}
  c.strokeStyle=blue;c.lineWidth=k===4?4:2;c.stroke()
- const t=val('t'),P=blend(A,B,t),ok=inside(P)
+ const u=val('t'),P=blend(A,B,u),ok=inside(P)
  let cuts=[0,1],v=B.map((b,i)=>b-A[i]),d=v[0]**2+v[1]**2
  if(k===2&&d){
  const h=-(A[0]*v[0]+A[1]*v[1])/d,r=(1-Math.hypot(...blend(A,B,h))**2)/d
@@ -157,24 +214,18 @@ function render(){
  cuts=cuts.filter(n=>n>=0&&n<=1).sort((a,b)=>a-b)
  let all=true
  for(let i=1;i<cuts.length;i++){
- const u=cuts[i-1],w=cuts[i],yes=inside(blend(A,B,(u+w)/2));all=all&&yes
- line([xy(blend(A,B,u)),xy(blend(A,B,w))],yes?teal:red,4,yes?[]:[7,5])
+ const w0=cuts[i-1],w1=cuts[i],yes=inside(blend(A,B,(w0+w1)/2));all=all&&yes
+ line([xy(blend(A,B,w0)),xy(blend(A,B,w1))],yes?teal:red,4,yes?[]:[7,5])
  }
  dot(xy(A),blue,'A',9);dot(xy(B),blue,'B',9);dot(xy(P),ok?teal:red,'P',6,21)
- report(labels[k]+' · '+(k<2?'凸集':'非凸集'),'P = (1 − λ)A + λB',all?'整条线段都在集合里':'红色虚线给出了反例','P = ('+P.map(fmt).join(', ')+')<br>当前 P '+(ok?'属于':'不属于')+'这个集合。',[
- '圆盘包含内部和边界。任意两点的加权平均到圆心的距离，都不会超过半径。',
- '两个坐标分别落在固定区间里。取加权平均后，它们仍在原来的区间里。',
- '中心的孔不属于集合。连接孔两侧的点，线段会穿过空白区域。',
- '两条臂各自都是凸集，合在一起却留下缺口。凸集的并集未必凸。',
- '集合只包含蓝色圆周。两个不同端点之间的弦，除端点外都在集合之外。'][k]+'<br><br>一个反例就能否定凸性。要证明凸性，必须对任意 A、B 和所有 λ ∈ [0, 1] 成立。',!all)
+ report(labels[k]+' · '+(k<2?t('convexTag'):t('nonConvexTag')),'P = (1 − λ)A + λB',all?t('verdictIn'):t('verdictOut'),'P = ('+P.map(fmt).join(', ')+')<br>'+t(ok?'pIn':'pOut'),t('reasons')[k]+'<br><br>'+t('whySuffix'),!all)
 }
 
 labels.forEach((name,i)=>button('choices',name,()=>choose(i)))
-action('重置',()=>choose(k))
+action(t('actReset'),()=>choose(k))
 choose(0)
 new ResizeObserver(draw).observe(canvas)
 window.addEventListener('resize',draw)
 window.addEventListener('pageshow',draw)
 document.addEventListener('visibilitychange',draw)
 </script></html>
-
